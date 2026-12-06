@@ -1,4 +1,4 @@
-const AI_MODEL = "@cf/google/gemma-3-12b-it";
+const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 function safeParseJson(text) {
   try {
