@@ -490,8 +490,8 @@
         let cls = "fb-warn";
         const isFix = /\*\*(Sửa|Nâng cao)/i.test(trimmed);
         const isNoError = /không có lỗi/i.test(trimmed);
-        const hasErrorWord = /(thiếu|nhầm|sót|lỗi|sai|chưa|thay bằng|thay vì|đổi|bỏ\s+`|cần thêm|cần viết|gõ nhầm|nên dùng|không dùng|không nói|thêm\s+`|tự nhiên\s+(nhất|hơn)\s+là|chia\s+`)/i.test(trimmed);
-        const hasPraiseWord = /(rất tốt|hoàn hảo|đúng rồi|đúng chuẩn|rất chuẩn|dùng đúng|trôi chảy|ý tốt|chính xác|tốt!)/i.test(trimmed);
+        const hasErrorWord = /(thiếu|nhầm|sót|lỗi|sai|chưa|không đúng|thay bằng|thay vì|đổi|bỏ\s+`|cần thêm|cần viết|gõ nhầm|nên dùng|không dùng|không nói|thêm\s+`|tự nhiên\s+(nhất|hơn)\s+là|chia\s+`)/i.test(trimmed);
+        const hasPraiseWord = /(rất tốt|hoàn hảo|đúng rồi|đúng chuẩn|đúng cách|rất chuẩn|dùng đúng|trôi chảy|ý tốt|chính xác|tốt!|\bđúng[\.,!])/i.test(trimmed);
 
         if (isFix) {
           cls = "fb-fix";
