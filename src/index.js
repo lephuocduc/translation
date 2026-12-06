@@ -89,12 +89,35 @@ export default {
     const { pathname } = url;
 
     try {
-      // GET /api/items
+      // GET /api/items?page=1&limit=10&sort=num&dir=desc
       if (request.method === "GET" && pathname === "/api/items") {
-        const { results } = await env.DB.prepare(
-          "SELECT num, vi, en, feedback FROM items ORDER BY num DESC"
-        ).all();
-        return json({ items: results });
+        const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+        const limit = Math.min(50, Math.max(5, Number(url.searchParams.get("limit")) || 10));
+        const offset = (page - 1) * limit;
+
+        const allowedSort = { num: "num", vi: "vi", en: "en", feedback: "feedback" };
+        const sortCol = allowedSort[url.searchParams.get("sort")] || "num";
+        const dir = url.searchParams.get("dir") === "asc" ? "ASC" : "DESC";
+
+        const [itemsRes, statsRes] = await env.DB.batch([
+          env.DB.prepare(
+            `SELECT num, vi, en, feedback FROM items ORDER BY ${sortCol} ${dir} LIMIT ? OFFSET ?`
+          ).bind(limit, offset),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS total, SUM(CASE WHEN TRIM(en) = '' OR TRIM(feedback) = '' THEN 1 ELSE 0 END) AS unfinished FROM items"
+          )
+        ]);
+
+        const total = statsRes.results?.[0]?.total || 0;
+        const unfinished = statsRes.results?.[0]?.unfinished || 0;
+        return json({
+          items: itemsRes.results || [],
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+          unfinished
+        });
       }
 
       // PUT /api/items/:num

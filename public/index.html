@@ -232,6 +232,26 @@
       font-size: 0.86rem;
     }
 
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -344,6 +364,14 @@
         <tbody id="tableBody"></tbody>
       </table>
     </div>
+
+    <div class="pagination">
+      <span class="page-info" id="pageInfo"></span>
+      <div class="page-controls">
+        <button id="btnPrev">← Trước</button>
+        <button id="btnNext">Sau →</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -360,7 +388,12 @@
 
   <script>
     const THEME_KEY = "translation_app_theme";
+    const PAGE_SIZE = 10;
     let ITEMS = [];
+    let currentPage = 1;
+    let totalPages = 1;
+    let totalItems = 0;
+    let unfinishedTotal = 0;
     let sortKey = "num";
     let sortDir = -1;
     const saveTimers = new Map();
@@ -438,15 +471,23 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ en })
         }).catch(() => showToast("Lỗi kết nối khi lưu!"));
-      }, 300));
+      }, 600));
+    }
+
+    function updatePagination() {
+      document.getElementById("pageInfo").textContent =
+        `Trang ${currentPage} / ${totalPages} (${totalItems} câu)`;
+      document.getElementById("btnPrev").disabled = currentPage <= 1;
+      document.getElementById("btnNext").disabled = currentPage >= totalPages;
     }
 
     function render() {
       const tbody = document.getElementById("tableBody");
       tbody.innerHTML = "";
       updateSortHeaders();
+      updatePagination();
 
-      getSortedItems().forEach(item => {
+      ITEMS.forEach(item => {
         const isLocked = Boolean(item.feedback && item.feedback.trim());
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -475,12 +516,25 @@
       });
     }
 
-    async function loadItems() {
-      const res = await fetch("/api/items");
+    async function loadItems(page = currentPage) {
+      const dir = sortDir === 1 ? "asc" : "desc";
+      const res = await fetch(`/api/items?page=${page}&limit=${PAGE_SIZE}&sort=${sortKey}&dir=${dir}`);
       const data = await res.json();
       ITEMS = data.items || [];
+      currentPage = data.page || 1;
+      totalPages = data.totalPages || 1;
+      totalItems = data.total || 0;
+      unfinishedTotal = data.unfinished || 0;
       render();
     }
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (currentPage > 1) loadItems(currentPage - 1);
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (currentPage < totalPages) loadItems(currentPage + 1);
+    });
 
     document.getElementById("btnGrade").addEventListener("click", async (e) => {
       const btn = e.currentTarget;
@@ -501,9 +555,8 @@
     });
 
     document.getElementById("btnGenerate").addEventListener("click", async (e) => {
-      const unfinishedCount = ITEMS.filter(it => !it.en.trim() || !it.feedback.trim()).length;
-      if (unfinishedCount > 0) {
-        showToast(`Bạn còn ${unfinishedCount} câu chưa hoàn thành hoặc chưa chấm. Hãy làm và chấm xong hết nhé!`);
+      if (unfinishedTotal > 0) {
+        showToast(`Bạn còn ${unfinishedTotal} câu chưa hoàn thành hoặc chưa chấm. Hãy làm và chấm xong hết nhé!`);
         return;
       }
 
@@ -514,7 +567,7 @@
         const res = await fetch("/api/generate", { method: "POST" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Lỗi tạo bài mới");
-        await loadItems();
+        await loadItems(1);
         showToast(`Đã thêm ${data.added} câu mới!`);
       } catch (err) {
         showToast(err.message);
@@ -529,7 +582,7 @@
         const key = th.dataset.sort;
         if (sortKey === key) sortDir *= -1;
         else { sortKey = key; sortDir = 1; }
-        render();
+        loadItems(1);
       });
     });
 
