@@ -269,11 +269,16 @@ Trả về JSON đúng cấu trúc:
         };
 
         const aiResult = await callAI(env.AI, prompt, genSchema);
-        const sentences = Array.isArray(aiResult.sentences) ? aiResult.sentences.slice(0, 5) : [];
+        const sentences = (Array.isArray(aiResult.sentences) ? aiResult.sentences.slice(0, 5) : [])
+          .map(s => {
+            const clean = String(s).replace(/^[\s,.;:\-•]+/, "").trim();
+            return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "";
+          })
+          .filter(Boolean);
 
         const stmts = sentences.map((vi, idx) =>
           env.DB.prepare("INSERT INTO items (num, vi, en, feedback) VALUES (?, ?, '', '')")
-            .bind(maxNum + idx + 1, String(vi).trim())
+            .bind(maxNum + idx + 1, vi)
         );
 
         if (stmts.length) {
