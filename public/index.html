@@ -546,7 +546,8 @@
 
     function renderNotesMarkdown(md) {
       if (!md || !md.trim()) return "<p>Chưa có ghi chú tiến trình.</p>";
-      const lines = md.split(/\r?\n/);
+      const normalized = md.replace(/<br\s*\/?>/gi, "\n");
+      const lines = normalized.split(/\r?\n/);
       let html = "";
       let inList = false;
 
