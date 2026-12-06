@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luyện Dịch Việt – Anh (Gemini + Cloudflare D1)</title>
+  <title>Luyện Dịch Việt – Anh</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -261,7 +261,7 @@
         <p>Nhập bản dịch vào cột <strong>Bản dịch của bạn</strong> — tự động lưu lên Cloudflare D1.</p>
       </div>
       <div class="toolbar">
-        <button id="btnGrade" class="primary">✨ Chấm bài (Gemini)</button>
+        <button id="btnGrade" class="primary">✨ Chấm bài (AI)</button>
         <button id="btnGenerate">➕ Thêm 5 câu mới</button>
         <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
       </div>
@@ -422,7 +422,7 @@
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Chấm bài (Gemini)";
+        btn.textContent = "✨ Chấm bài (AI)";
       }
     });
 

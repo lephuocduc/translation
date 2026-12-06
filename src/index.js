@@ -1,33 +1,39 @@
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-async function callGemini(apiKey, prompt) {
-  if (!apiKey) {
-    throw new Error("Thiếu GEMINI_API_KEY trên server (chạy: wrangler secret put GEMINI_API_KEY)");
+async function callAI(ai, prompt) {
+  if (!ai) {
+    throw new Error("Thiếu binding AI trong wrangler.jsonc");
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.4
-      }
-    })
+
+  const res = await ai.run(AI_MODEL, {
+    messages: [
+      {
+        role: "system",
+        content: "Bạn là giáo viên tiếng Anh chuyên chấm bài dịch Việt -> Anh cho người Việt. Luôn trả về duy nhất 1 JSON hợp lệ, không kèm văn bản thừa ngoài JSON."
+      },
+      { role: "user", content: prompt }
+    ],
+    max_tokens: 2048,
+    temperature: 0.3
   });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API lỗi (${res.status}): ${errText.slice(0, 300)}`);
+  const raw = res?.response;
+  if (!raw) {
+    throw new Error("Workers AI không trả về nội dung hợp lệ.");
   }
+  if (typeof raw === "object") return raw;
 
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error("Gemini không trả về nội dung hợp lệ.");
+  const cleaned = String(raw)
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end === -1) {
+    throw new Error("Không phân tích được JSON từ AI.");
   }
-  return JSON.parse(text);
+  return JSON.parse(cleaned.slice(start, end + 1));
 }
 
 function json(data, status = 200) {
@@ -107,7 +113,7 @@ Trả về JSON đúng cấu trúc:
   "updated_notes": "Nội dung Markdown cập nhật cho learning_notes gồm: Trình độ hiện tại, Điểm mạnh, Điểm yếu cần khắc phục, Định hướng cho bài tiếp theo"
 }`;
 
-        const aiResult = await callGemini(env.GEMINI_API_KEY, prompt);
+        const aiResult = await callAI(env.AI, prompt);
 
         const stmts = [];
         for (const r of aiResult.results || []) {
@@ -169,7 +175,7 @@ Trả về JSON đúng cấu trúc:
   "sentences": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"]
 }`;
 
-        const aiResult = await callGemini(env.GEMINI_API_KEY, prompt);
+        const aiResult = await callAI(env.AI, prompt);
         const sentences = Array.isArray(aiResult.sentences) ? aiResult.sentences.slice(0, 5) : [];
 
         const stmts = sentences.map((vi, idx) =>
