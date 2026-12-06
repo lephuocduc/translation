@@ -1,4 +1,4 @@
-const AI_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
+const AI_MODEL = "@cf/openai/gpt-oss-120b";
 
 function safeParseJson(text) {
   try {
