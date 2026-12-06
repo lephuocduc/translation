@@ -488,9 +488,14 @@
       return lines.map(rawLine => {
         const trimmed = rawLine.trim();
         let cls = "fb-warn";
-        if (/\*\*(Sửa|Nâng cao)/i.test(trimmed)) {
+        const isFix = /\*\*(Sửa|Nâng cao)/i.test(trimmed);
+        const isNoError = /không có lỗi/i.test(trimmed);
+        const hasErrorWord = /(thiếu|nhầm|sót|lỗi|sai|chưa|thay bằng|thay vì|đổi|bỏ\s+`|cần thêm|cần viết|gõ nhầm|nên dùng|không dùng|không nói|thêm\s+`|tự nhiên\s+(nhất|hơn)\s+là|chia\s+`)/i.test(trimmed);
+        const hasPraiseWord = /(rất tốt|hoàn hảo|đúng rồi|đúng chuẩn|rất chuẩn|dùng đúng|trôi chảy|ý tốt|chính xác|tốt!)/i.test(trimmed);
+
+        if (isFix) {
           cls = "fb-fix";
-        } else if (/^-\s*(Rất tốt|Dùng|Ngữ pháp|Cấu trúc|Chia động từ)/i.test(trimmed) && !/nhầm|thiếu|sót/i.test(trimmed)) {
+        } else if (isNoError || (hasPraiseWord && !hasErrorWord)) {
           cls = "fb-good";
         }
         let html = escapeHtml(trimmed);

@@ -1,17 +1,16 @@
 # Ghi chú luyện dịch (Việt – Anh)
 
 ## Trình độ hiện tại
-- **Ước lượng:** B1 vững (rất nhiều câu đạt 10/10 hoàn hảo; ngữ pháp nền tảng và trật tự từ đã rất chắc).
+- **Ước lượng:** B1+ vững (đã hoàn thành mốc 50 câu! Diễn đạt rất tự nhiên, dùng thành thạo các cụm idiom như `at the last minute`, `Today's meeting`, `resolved all the problems`).
 
 ## Điểm mạnh
-- Đã làm chủ hoàn toàn: `plan to sign up for`, `listen to the teacher`, `understand the lesson much faster`, `practice speaking English`, `close friends`, `every day`, `have lived ... for`.
-- Câu 31, 33, 34 gần như hoàn hảo 100%, diễn đạt tự nhiên và đúng ngữ pháp.
+- Đã khắc phục triệt để: `Because of + N`, `most of my colleagues`, `make + O + V` (không `to`), `Listening to`, và sở hữu cách thời gian (`Today's meeting`).
+- Vốn từ vựng và collocation ngày càng phong phú (`at the last minute`, `pouring rain`, `resolved all the problems`).
 
 ## Điểm yếu cần khắc phục
-1. **`spend + thời gian + V-ing` (vẫn thỉnh thoảng nhầm sang `to V`):** Câu 32 viết `spend ... to read` → phải là `spend ... reading`.
-2. **`on weekends` / `at the weekend`:** Câu 35 vẫn viết `at weekend` (thiếu `the` hoặc `s`).
-3. **Chi tiết nhỏ:** Đôi khi quên viết hoa đại từ `I` đầu câu (câu 31, 32).
+1. **Bỏ `the` trước sở hữu cách thời gian:** `last night's concert` (không dùng `the last night's concert`).
+2. **Thỉnh thoảng vẫn trượt thì quá khứ sang hiện tại:** Câu 48 dùng `makes` thay vì `made` ("đã làm").
+3. **Diễn đạt tự nhiên hơn:** `lasted longer than expected` (thay vì `more than expected`), `fall asleep more easily` (thay vì `makes me ... easy to sleep`), và kiểm tra sót từ nhỏ (`business trip`).
 
-## Định hướng cho bài tiếp theo (Câu 36–40)
-- Chốt hạ 2 lỗi cuối cùng: **`spend + thời gian + V-ing`** và **`on weekends` / `at the weekend`**.
-- Bắt đầu nâng nhẹ lên **B1+**: câu điều kiện loại 2 (`If I had...`), bị động cơ bản (`is made of / was built`), và từ nối (`However`, `Although`, `Because of`).
+## Định hướng cho bài tiếp theo (Câu 51–55)
+- Bắt đầu chuyển sang **B1+ / đầu B2**: mệnh đề quan hệ (`which / who / where`), câu gián tiếp nhẹ (`told me that...`), `used to + V`, và `even though / despite`.
