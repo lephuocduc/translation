@@ -154,12 +154,21 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
         const aiResult = await callAI(env.AI, prompt);
 
         const validNums = new Set(ungraded.map(u => u.num));
+        const rawResults = Array.isArray(aiResult.results) ? aiResult.results : [];
         const stmts = [];
         let matchedCount = 0;
 
-        for (const r of aiResult.results || []) {
-          const num = Number(r.num);
-          const fb = typeof r.feedback === "string" ? r.feedback.trim() : "";
+        rawResults.forEach((r, idx) => {
+          let num = Number(r?.num ?? r?.id);
+          if (!validNums.has(num) && rawResults.length === ungraded.length) {
+            num = ungraded[idx].num;
+          }
+          let fb = "";
+          if (typeof r?.feedback === "string") {
+            fb = r.feedback.trim();
+          } else if (Array.isArray(r?.feedback)) {
+            fb = r.feedback.map(s => String(s).trim()).filter(Boolean).join("<br>");
+          }
           if (validNums.has(num) && fb) {
             matchedCount++;
             stmts.push(
@@ -168,7 +177,15 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
               ).bind(fb, num)
             );
           }
+        });
+
+        if (matchedCount === 0) {
+          return json({
+            ok: false,
+            error: "AI trả về định dạng chưa khớp, bạn bấm Chấm bài lại nhé!"
+          }, 500);
         }
+
         if (typeof aiResult.updated_notes === "string" && aiResult.updated_notes.trim()) {
           stmts.push(
             env.DB.prepare(
