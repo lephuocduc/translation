@@ -1,4 +1,4 @@
-const AI_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
+const AI_MODEL = "@cf/openai/gpt-oss-120b";
 
 function safeParseJson(text) {
   try {
@@ -147,7 +147,10 @@ Hãy chấm CHỈ các câu sau đây (GIỮ NGUYÊN số "num" gốc, KHÔNG đ
 ${JSON.stringify(ungraded, null, 2)}
 
 Quy tắc định dạng:
-- Trong "feedback": dùng <br> để xuống dòng (tối đa 3–4 gạch đầu dòng: 1 dòng khen bắt đầu bằng "- Rất tốt..." hoặc "- Dùng...", 1–2 dòng chỉ lỗi cụ thể dùng \`code\`, dòng cuối là "- **Sửa:** *câu sửa tự nhiên*").
+- Trong "feedback": dùng <br> để xuống dòng (tối đa 3–4 gạch đầu dòng):
+  1) Nếu có điểm làm tốt, khen cụ thể (ví dụ: "- Rất tốt khi bạn dùng đúng..." hoặc "- Dùng ... rất chuẩn!", tuyệt đối KHÔNG viết cụt lủn "- Rất tốt...").
+  2) Chỉ ra các lỗi thật sự có trong bản dịch của học viên bằng \`code\` (không bịa lỗi).
+  3) Dòng cuối cùng là "- **Sửa:** *câu sửa tự nhiên*".
 - Trong "updated_notes": dùng ký tự xuống dòng \\n chuẩn Markdown (KHÔNG dùng <br>), gồm 4 mục ngắn gọn: ## Trình độ hiện tại, ## Điểm mạnh, ## Điểm yếu cần khắc phục, ## Định hướng cho bài tiếp theo.`;
 
         const gradeSchema = {
