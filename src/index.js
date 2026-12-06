@@ -1,5 +1,42 @@
 const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
+function safeParseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Escape unescaped control characters inside JSON string literals
+    let out = "";
+    let inStr = false;
+    let escaped = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\" && inStr) {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inStr = !inStr;
+        out += ch;
+        continue;
+      }
+      if (inStr) {
+        if (ch === "\n") { out += "\\n"; continue; }
+        if (ch === "\r") { out += "\\r"; continue; }
+        if (ch === "\t") { out += "\\t"; continue; }
+        if (ch.charCodeAt(0) < 32) { continue; }
+      }
+      out += ch;
+    }
+    return JSON.parse(out);
+  }
+}
+
 async function callAI(ai, prompt) {
   if (!ai) {
     throw new Error("Thiếu binding AI trong wrangler.jsonc");
@@ -9,10 +46,11 @@ async function callAI(ai, prompt) {
     messages: [
       {
         role: "system",
-        content: "Bạn là giáo viên tiếng Anh chuyên chấm bài dịch Việt -> Anh cho người Việt. Luôn trả về duy nhất 1 JSON hợp lệ, không kèm văn bản thừa ngoài JSON."
+        content: "Bạn là giáo viên tiếng Anh chuyên chấm bài dịch Việt -> Anh cho người Việt. Luôn trả về duy nhất 1 JSON hợp lệ (escape xuống dòng bằng \\n trong chuỗi), không kèm văn bản thừa ngoài JSON."
       },
       { role: "user", content: prompt }
     ],
+    response_format: { type: "json_object" },
     max_tokens: 2048,
     temperature: 0.3
   });
@@ -33,7 +71,7 @@ async function callAI(ai, prompt) {
   if (start === -1 || end === -1) {
     throw new Error("Không phân tích được JSON từ AI.");
   }
-  return JSON.parse(cleaned.slice(start, end + 1));
+  return safeParseJson(cleaned.slice(start, end + 1));
 }
 
 function json(data, status = 200) {
