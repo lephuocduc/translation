@@ -251,6 +251,69 @@
     }
 
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    .modal-body h1, .modal-body h2, .modal-body h3 {
+      margin: 14px 0 6px;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .modal-body h1:first-child, .modal-body h2:first-child { margin-top: 0; }
+    .modal-body ul { margin: 4px 0 10px; padding-left: 20px; }
+    .modal-body li { margin: 4px 0; }
+    .modal-body p { margin: 6px 0; }
+    .modal-body code {
+      background: rgba(148, 163, 184, 0.22);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+    }
   </style>
 </head>
 <body>
@@ -263,6 +326,7 @@
       <div class="toolbar">
         <button id="btnGrade" class="primary">✨ Chấm bài (AI)</button>
         <button id="btnGenerate">➕ Thêm 5 câu mới</button>
+        <button id="btnProgress">📊 Tiến Trình</button>
         <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
       </div>
     </header>
@@ -283,6 +347,16 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="progressModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📊 Tiến Trình Học Tập</h2>
+        <button id="btnCloseModal" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="progressBody">Đang tải...</div>
+    </div>
+  </div>
 
   <script>
     const THEME_KEY = "translation_app_theme";
@@ -468,6 +542,69 @@
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
     document.getElementById("btnTheme").addEventListener("click", () => {
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    function renderNotesMarkdown(md) {
+      if (!md || !md.trim()) return "<p>Chưa có ghi chú tiến trình.</p>";
+      const lines = md.split(/\r?\n/);
+      let html = "";
+      let inList = false;
+
+      const formatInline = (s) => escapeHtml(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) {
+          if (inList) { html += "</ul>"; inList = false; }
+          continue;
+        }
+        if (t.startsWith("### ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${formatInline(t.slice(4))}</h3>`;
+        } else if (t.startsWith("## ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h2>${formatInline(t.slice(3))}</h2>`;
+        } else if (t.startsWith("# ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h1>${formatInline(t.slice(2))}</h1>`;
+        } else if (/^([-*]|\d+\.)\s+/.test(t)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${formatInline(t.replace(/^([-*]|\d+\.)\s+/, ""))}</li>`;
+        } else if (t.startsWith("> ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p style="color:var(--muted)">${formatInline(t.slice(2))}</p>`;
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p>${formatInline(t)}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    const progressModal = document.getElementById("progressModal");
+    document.getElementById("btnProgress").addEventListener("click", async () => {
+      progressModal.classList.add("open");
+      const body = document.getElementById("progressBody");
+      body.textContent = "Đang tải...";
+      try {
+        const res = await fetch("/api/notes");
+        const data = await res.json();
+        body.innerHTML = renderNotesMarkdown(data.content);
+      } catch (err) {
+        body.textContent = "Không tải được tiến trình.";
+      }
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      progressModal.classList.remove("open");
+    });
+
+    progressModal.addEventListener("click", (e) => {
+      if (e.target === progressModal) progressModal.classList.remove("open");
     });
 
     loadItems();
