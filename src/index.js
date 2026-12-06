@@ -1,0 +1,182 @@
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+async function callGemini(apiKey, prompt) {
+  if (!apiKey) {
+    throw new Error("Thiếu GEMINI_API_KEY trên server (chạy: wrangler secret put GEMINI_API_KEY)");
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.4
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gemini API lỗi (${res.status}): ${errText.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error("Gemini không trả về nội dung hợp lệ.");
+  }
+  return JSON.parse(text);
+}
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const { pathname } = url;
+
+    try {
+      // GET /api/items
+      if (request.method === "GET" && pathname === "/api/items") {
+        const { results } = await env.DB.prepare(
+          "SELECT num, vi, en, feedback FROM items ORDER BY num DESC"
+        ).all();
+        return json({ items: results });
+      }
+
+      // PUT /api/items/:num
+      const itemMatch = pathname.match(/^\/api\/items\/(\d+)$/);
+      if (request.method === "PUT" && itemMatch) {
+        const num = Number(itemMatch[1]);
+        const body = await request.json();
+        const en = typeof body.en === "string" ? body.en : "";
+
+        // Only allow editing if feedback is empty (locked once graded)
+        const res = await env.DB.prepare(
+          "UPDATE items SET en = ?, updated_at = CURRENT_TIMESTAMP WHERE num = ? AND TRIM(feedback) = ''"
+        ).bind(en, num).run();
+
+        return json({ ok: true, changes: res.meta?.changes ?? 0 });
+      }
+
+      // GET /api/notes
+      if (request.method === "GET" && pathname === "/api/notes") {
+        const row = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        return json({ content: row?.content || "" });
+      }
+
+      // POST /api/grade — Grade only translated & ungraded items
+      if (request.method === "POST" && pathname === "/api/grade") {
+        const { results: ungraded } = await env.DB.prepare(
+          "SELECT num, vi, en FROM items WHERE TRIM(en) != '' AND TRIM(feedback) = '' ORDER BY num ASC"
+        ).all();
+
+        if (!ungraded.length) {
+          return json({ ok: true, graded: 0, message: "Không có câu nào chưa chấm." });
+        }
+
+        const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        const currentNotes = noteRow?.content || "";
+
+        const prompt = `Bạn là giáo viên tiếng Anh chấm bài dịch Việt -> Anh cho học viên Việt Nam.
+Dưới đây là ghi chú học tập hiện tại của học viên:
+---
+${currentNotes}
+---
+
+Hãy chấm CHỈ các câu sau đây:
+${JSON.stringify(ungraded, null, 2)}
+
+Yêu cầu định dạng feedback cho từng câu (dùng <br> để xuống dòng, dùng **đậm**, *nghiêng*, \`code\`):
+- Dòng khen bắt đầu bằng "- Rất tốt..." hoặc "- Dùng..." (nếu có điểm làm tốt).
+- Các dòng chỉ lỗi bắt đầu bằng "- ...".
+- Dòng cuối cùng là câu sửa mẫu: "- **Sửa:** *...*"
+
+Trả về JSON đúng cấu trúc:
+{
+  "results": [
+    { "num": 1, "feedback": "..." }
+  ],
+  "updated_notes": "Nội dung Markdown cập nhật cho learning_notes gồm: Trình độ hiện tại, Điểm mạnh, Điểm yếu cần khắc phục, Định hướng cho bài tiếp theo"
+}`;
+
+        const aiResult = await callGemini(env.GEMINI_API_KEY, prompt);
+
+        const stmts = [];
+        for (const r of aiResult.results || []) {
+          if (typeof r.num === "number" && typeof r.feedback === "string") {
+            stmts.push(
+              env.DB.prepare(
+                "UPDATE items SET feedback = ?, updated_at = CURRENT_TIMESTAMP WHERE num = ? AND TRIM(feedback) = ''"
+              ).bind(r.feedback, r.num)
+            );
+          }
+        }
+        if (typeof aiResult.updated_notes === "string" && aiResult.updated_notes.trim()) {
+          stmts.push(
+            env.DB.prepare(
+              "INSERT INTO notes (id, content, updated_at) VALUES (1, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET content = excluded.content, updated_at = CURRENT_TIMESTAMP"
+            ).bind(aiResult.updated_notes)
+          );
+        }
+
+        if (stmts.length) {
+          await env.DB.batch(stmts);
+        }
+
+        return json({ ok: true, graded: (aiResult.results || []).length });
+      }
+
+      // POST /api/generate — Generate 5 new tailored sentences
+      if (request.method === "POST" && pathname === "/api/generate") {
+        const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        const currentNotes = noteRow?.content || "";
+        const { results: recent } = await env.DB.prepare(
+          "SELECT num, vi FROM items ORDER BY num DESC LIMIT 15"
+        ).all();
+        const maxNum = recent.length ? recent[0].num : 0;
+
+        const prompt = `Bạn là giáo viên tiếng Anh ra bài tập dịch Việt -> Anh.
+Dựa vào ghi chú điểm yếu/điểm mạnh của học viên:
+---
+${currentNotes}
+---
+
+Các câu gần đây (tránh trùng lặp):
+${recent.map(r => `${r.num}. ${r.vi}`).join("\n")}
+
+Hãy tạo đúng 5 câu tiếng Việt mới (trình độ A2+ đến B1, ngắn gọn, thực tế, tập trung vào các điểm yếu cần khắc phục trong ghi chú).
+Trả về JSON đúng cấu trúc:
+{
+  "sentences": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"]
+}`;
+
+        const aiResult = await callGemini(env.GEMINI_API_KEY, prompt);
+        const sentences = Array.isArray(aiResult.sentences) ? aiResult.sentences.slice(0, 5) : [];
+
+        const stmts = sentences.map((vi, idx) =>
+          env.DB.prepare("INSERT INTO items (num, vi, en, feedback) VALUES (?, ?, '', '')")
+            .bind(maxNum + idx + 1, String(vi).trim())
+        );
+
+        if (stmts.length) {
+          await env.DB.batch(stmts);
+        }
+
+        return json({ ok: true, added: stmts.length });
+      }
+
+      // Serve static assets (public/index.html)
+      return env.ASSETS.fetch(request);
+    } catch (err) {
+      return json({ ok: false, error: err.message || "Internal Server Error" }, 500);
+    }
+  }
+};

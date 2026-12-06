@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài tập dịch</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success-bg: rgba(34, 197, 94, 0.08);
+      --success-border: rgba(34, 197, 94, 0.25);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 860px;
+    }
+
+    thead th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    thead th:hover {
+      color: var(--primary);
+    }
+
+    thead th .sort-icon {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.72rem;
+      opacity: 0.45;
+    }
+
+    thead th.sorted .sort-icon {
+      opacity: 1;
+      color: var(--primary);
+    }
+
+    th.col-num,
+    td.col-num {
+      width: 54px;
+      text-align: center;
+    }
+
+    th.col-vi,
+    td.col-vi {
+      width: 28%;
+    }
+
+    th.col-en,
+    td.col-en {
+      width: 34%;
+    }
+
+    th.col-fb,
+    td.col-fb {
+      width: 34%;
+    }
+
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.col-num {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    textarea:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      resize: none;
+    }
+
+    .feedback-cell {
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .feedback-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fb-line {
+      line-height: 1.55;
+    }
+
+    .fb-good {
+      color: #15803d;
+    }
+
+    .fb-warn {
+      color: #dc2626;
+    }
+
+    .fb-fix {
+      color: #1d4ed8;
+    }
+
+    [data-theme="dark"] .fb-good {
+      color: #4ade80;
+    }
+
+    [data-theme="dark"] .fb-warn {
+      color: #f87171;
+    }
+
+    [data-theme="dark"] .fb-fix {
+      color: #60a5fa;
+    }
+
+    .feedback-box code {
+      background: rgba(148, 163, 184, 0.22);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+    }
+
+    .empty-fb {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.86rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Bài tập</h1>
+        <p>Nhập bản dịch tiếng Anh vào cột <strong>Bản dịch của bạn</strong> — hệ thống tự động lưu thẳng vào file.</p>
+      </div>
+      <div class="toolbar">
+        <button id="btnCopy" title="Copy nhanh các câu đã dịch">📋 Copy</button>
+        <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num" data-sort="num">#<span class="sort-icon">▼</span></th>
+            <th class="col-vi" data-sort="vi">Tiếng Việt<span class="sort-icon">↕</span></th>
+            <th class="col-en" data-sort="en">Bản dịch của bạn<span class="sort-icon">↕</span></th>
+            <th class="col-fb" data-sort="feedback">Góp ý &amp; Sửa<span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // DATA_START
+    const ITEMS = [
+      {
+        "num": 1,
+        "vi": "Mặc dù trí tuệ nhân tạo giúp chúng ta tiết kiệm rất nhiều thời gian, nhưng việc quá phụ thuộc vào nó có thể làm giảm khả năng tư duy phản biện của con người.",
+        "en": "Although the AI can help us save lots of time but depending on it too much and reduce our critical thinking ability",
+        "feedback": "- Bỏ `the` trước `AI`; đã dùng `Although` thì không dùng `but` (thay bằng `,`).<br>- `depending on it too much` là chủ ngữ nên cần động từ chính + \"có thể\" (`can/may/could reduce`), bỏ `and`.<br>- **Sửa (B1):** *Although AI can help us save a lot of time, depending on it too much can reduce our critical thinking skills.*<br>- **Nâng cao (B2):** *Although artificial intelligence helps us save a great deal of time, over-reliance on it can weaken human critical thinking.*"
+      },
+      {
+        "num": 2,
+        "vi": "Nếu trời mưa vào cuối tuần này, chúng tôi sẽ ở nhà xem phim thay vì đi dã ngoại.",
+        "en": "if it rains this weekend, we will stay at home instead of going out for a picnic",
+        "feedback": "- Ngữ pháp câu điều kiện loại 1 và `instead of + V-ing` rất tốt!<br>- Bị thiếu ý **\"xem phim\"** (`and watch a movie`); nhớ viết hoa đầu câu (`If`).<br>- **Sửa:** *If it rains this weekend, we will stay at home and watch a movie instead of going on a picnic.*"
+      },
+      {
+        "num": 3,
+        "vi": "Làm việc tại nhà giúp tôi tiết kiệm thời gian đi lại, nhưng đôi khi tôi cảm thấy hơi cô đơn.",
+        "en": "working at home help me save traveling time but sometime i feel a bit lonely",
+        "feedback": "- Chủ ngữ `V-ing` (`Working from home`) là **số ít** → `help` phải chia là `helps`.<br>- \"Đôi khi\" là `sometimes` (có `s`), không phải `sometime`; viết hoa `I` và thêm `,` trước `but`.<br>- `working from home` và `commuting time` (hoặc `travel time`) sẽ tự nhiên hơn.<br>- **Sửa:** *Working from home helps me save commuting time, but sometimes I feel a bit lonely.*"
+      },
+      {
+        "num": 4,
+        "vi": "Tập thể dục mỗi sáng không chỉ giúp bạn khỏe mạnh hơn mà còn làm cho tinh thần thoải mái hơn.",
+        "en": "doing exercise every morning not only help you be stronger but also help your mental health more comfortable",
+        "feedback": "- Chủ ngữ `V-ing` là **số ít** → `helps` (cả 2 vế `not only helps ... but also makes/helps`).<br>- \"Khỏe mạnh hơn\" dùng `healthier` (hoặc `stay healthy`) sát nghĩa hơn `stronger`.<br>- Cụm `help your mental health more comfortable` thiếu động từ và dịch hơi sát từng chữ; nên dùng `makes you feel more relaxed` (hoặc `improves your mood`).<br>- **Sửa:** *Exercising every morning not only helps you stay healthier, but also makes you feel more relaxed.*"
+      },
+      {
+        "num": 5,
+        "vi": "Trước khi đi du lịch đến một đất nước mới, bạn nên tìm hiểu một chút về văn hóa và đồ ăn địa phương.",
+        "en": "before traveling to a new country, you should search a bit about the culture and local food",
+        "feedback": "- Cấu trúc câu rất chuẩn và tự nhiên!<br>- \"Tìm hiểu\" dùng `learn a bit about` hoặc `find out about` tự nhiên hơn `search a bit about` (`search` thường đi với `for`).<br>- Có thể viết gọn `the local culture and food` và nhớ viết hoa đầu câu (`Before`).<br>- **Sửa:** *Before traveling to a new country, you should learn a bit about the local culture and food.*"
+      },
+      {
+        "num": 6,
+        "vi": "Đọc sách trước khi đi ngủ giúp tôi thư giãn và ngủ ngon hơn.",
+        "en": "reading books before going to bed helps me relax and have a good sleep",
+        "feedback": "- Rất tốt! Bạn đã chia đúng `helps` sau chủ ngữ `V-ing`.<br>- \"Ngủ ngon hơn\" dùng `sleep better` gọn và sát nghĩa hơn `have a good sleep`; nhớ viết hoa đầu câu (`Reading`).<br>- **Sửa:** *Reading books before going to bed helps me relax and sleep better.*"
+      },
+      {
+        "num": 7,
+        "vi": "Mặc dù công việc mới khá bận rộn, tôi vẫn cố gắng dành thời gian cho gia đình vào cuối tuần.",
+        "en": "although the new job is quite busy, i still try to send time for my family at weekend",
+        "feedback": "- Rất tốt vì đã hết lỗi `Although ... but`!<br>- Gõ nhầm `send` → `spend`; \"dành thời gian cho gia đình\" dùng `spend time with my family` (không dùng `for`).<br>- \"Vào cuối tuần\" là `on weekends` / `on the weekend` hoặc `at the weekend` (không dùng `at weekend`).<br>- **Sửa:** *Although my new job is quite busy, I still try to spend time with my family on weekends.*"
+      },
+      {
+        "num": 8,
+        "vi": "Học một ngôn ngữ mới tốn rất nhiều thời gian, nhưng nó mở ra nhiều cơ hội tốt cho tương lai.",
+        "en": "learning a new language takes time, but I can find new opportunities in the future",
+        "feedback": "- Chia động từ `takes` sau `Learning a new language` rất chuẩn!<br>- Nên thêm `a lot of` (`takes a lot of time`) để đủ ý \"rất nhiều\"; vế sau sát nghĩa hơn là `it opens up many good opportunities for the future`.<br>- **Sửa:** *Learning a new language takes a lot of time, but it opens up many good opportunities for the future.*"
+      },
+      {
+        "num": 9,
+        "vi": "Đôi khi tôi thích đi dạo một mình trong công viên để giải tỏa căng thẳng sau giờ làm việc.",
+        "en": "I like to walk alone in the park to release pressure after work",
+        "feedback": "- Câu rõ nghĩa, ngữ pháp tốt; bị sót chữ **\"Đôi khi\"** (`Sometimes`).<br>- \"Giải tỏa căng thẳng\" dùng `relieve stress` (hoặc `reduce stress`) tự nhiên hơn `release pressure`.<br>- **Sửa:** *Sometimes I like to walk alone in the park to relieve stress after work.*"
+      },
+      {
+        "num": 10,
+        "vi": "Mùa hè năm nay, tôi dự định sẽ dành hai tuần để du lịch miền Trung và tìm hiểu thêm về lịch sử Việt Nam.",
+        "en": "in this summer, i plan to spend 2 weeks to travel to central and study more about Vietnam",
+        "feedback": "- Không dùng `in` trước `this/next/last` → `This summer,` (bỏ `in`).<br>- Cấu trúc **`spend + thời gian + V-ing`** → `spend two weeks traveling` (không dùng `to travel`).<br>- \"Miền Trung\" là `Central Vietnam`; bị sót chữ **\"lịch sử\"** (`Vietnamese history`); dùng `learning more about` tự nhiên hơn `study more about`.<br>- **Sửa:** *This summer, I plan to spend two weeks traveling to Central Vietnam and learning more about Vietnamese history.*"
+      },
+      {
+        "num": 11,
+        "vi": "Tôi thường dành hai tiếng vào cuối tuần để dọn dẹp phòng và nấu một bữa ăn ngon.",
+        "en": "I often spend 2 hours on weekend to clean up my room and cook a good meal",
+        "feedback": "- Còn nhầm **`spend + thời gian + V-ing`**: đổi `to clean up ... and cook` → `cleaning up ... and cooking`.<br>- `on weekend` cần có `s` hoặc `the` → `on weekends` / `on the weekend`.<br>- **Sửa:** *I often spend two hours on weekends cleaning up my room and cooking a good meal.*"
+      },
+      {
+        "num": 12,
+        "vi": "Tháng tới, tôi sẽ về thăm quê để dành thời gian bên bố mẹ và bạn bè cũ.",
+        "en": "next month, i will go to the country and spend the time for my parents and old friends",
+        "feedback": "- Rất tốt vì đã không dùng giới từ trước `Next month`!<br>- \"Về thăm quê\" dùng `visit my hometown` tự nhiên hơn `go to the country`.<br>- \"Dành thời gian bên ai\" là **`spend time with`** (bỏ `the`, đổi `for` → `with`).<br>- **Sửa:** *Next month, I will visit my hometown to spend time with my parents and old friends.*"
+      },
+      {
+        "num": 13,
+        "vi": "Nghe nhạc nhẹ vào buổi tối là một cách hiệu quả để giải tỏa căng thẳng sau một ngày dài.",
+        "en": "listening chill music at night is a good way to relieve stress after a long day",
+        "feedback": "- Dùng `relieve stress` và chia `is` sau chủ ngữ `V-ing` rất chuẩn!<br>- Thiếu giới từ `to` sau `listen` → **`Listening to`** `soft/relaxing music`.<br>- \"Vào buổi tối\" là `in the evening`; \"hiệu quả\" là `an effective way`.<br>- **Sửa:** *Listening to soft music in the evening is an effective way to relieve stress after a long day.*"
+      },
+      {
+        "num": 14,
+        "vi": "Trước khi đưa ra quyết định quan trọng, bạn nên suy nghĩ thật kỹ và hỏi ý kiến người có kinh nghiệm.",
+        "en": "before making a decision, you should think carefully and ask someone who has experience",
+        "feedback": "- Dùng rất chuẩn `Before making a decision` và `someone who has experience`!<br>- Bị sót chữ **\"quan trọng\"** (`an important decision`); \"hỏi ý kiến\" đầy đủ hơn là `ask experienced people for advice`.<br>- **Sửa:** *Before making an important decision, you should think carefully and ask experienced people for advice.*"
+      },
+      {
+        "num": 15,
+        "vi": "Nếu bạn chú ý hơn đến các chi tiết nhỏ, bạn sẽ tránh được nhiều lỗi sai không đáng có.",
+        "en": "if you are careful to small details, you will able to avoid many unnecessarry mistakes",
+        "feedback": "- `will able to` thiếu `be` → **`will be able to`** (hoặc dùng thẳng `will avoid`).<br>- \"Chú ý hơn đến\" dùng **`pay more attention to`** (không dùng `careful to`); chính tả `unnecessary` (1 chữ `r`).<br>- **Sửa:** *If you pay more attention to small details, you will avoid many unnecessary mistakes.*"
+      },
+      {
+        "num": 16,
+        "vi": "Mỗi ngày tôi dành khoảng ba mươi phút để nghe podcast tiếng Anh trên đường đi làm.",
+        "en": "everyday, i spend 30 minutes listening english podcast on the way to work",
+        "feedback": "- Rất tốt vì đã dùng đúng **`spend 30 minutes listening`** (`spend + thời gian + V-ing`)!<br>- \"Mỗi ngày\" viết tách là **`Every day`** (`everyday` viết liền là tính từ \"hàng ngày\").<br>- Vẫn thiếu **`to`** sau `listen` → **`listening to`** `English podcasts` (số nhiều, viết hoa `English`).<br>- **Sửa:** *Every day, I spend about 30 minutes listening to English podcasts on my way to work.*"
+      },
+      {
+        "num": 17,
+        "vi": "Cuối tuần này, tôi muốn dành thời gian bên gia đình và cùng nhau đi ăn tối.",
+        "en": "this weekend, i want to take time for my family and we will have dinner together",
+        "feedback": "- Dùng `This weekend` (không có giới từ) rất chuẩn!<br>- \"Dành thời gian bên gia đình\" tự nhiên nhất là **`spend time with my family`** (thay vì `take time for`); vế sau có thể nối gọn `and have dinner together`.<br>- **Sửa:** *This weekend, I want to spend time with my family and have dinner together.*"
+      },
+      {
+        "num": 18,
+        "vi": "Nếu bạn chú ý lắng nghe giáo viên trong lớp, bạn sẽ có thể hiểu bài nhanh hơn nhiều.",
+        "en": "if you listen to teacher carefully in class, you will understand more the lession",
+        "feedback": "- Rất tốt vì đã nhớ **`listen to`**!<br>- Cần thêm `the` trước `teacher` (`listen to the teacher`).<br>- Không chen `more` giữa động từ và tân ngữ → `understand the lesson much faster`; chính tả **`lesson`** (không phải `lession`).<br>- **Sửa:** *If you listen to the teacher carefully in class, you will be able to understand the lesson much faster.*"
+      },
+      {
+        "num": 19,
+        "vi": "Nói chuyện với bạn bè thân vào buổi tối giúp tôi quên đi những áp lực trong công việc.",
+        "en": "talking with closed friends at night helps me forget all stress at work",
+        "feedback": "- Rất tốt! Chia động từ `helps` sau `Talking...` chuẩn xác và câu rất tự nhiên!<br>- \"Bạn thân\" là **`close friends`** (không có `d`; `closed` nghĩa là \"đã đóng cửa\").<br>- \"Vào buổi tối\" là `in the evening` (`at night` là ban đêm).<br>- **Sửa:** *Talking with close friends in the evening helps me forget all the stress at work.*"
+      },
+      {
+        "num": 20,
+        "vi": "Tôi dự định tháng sau sẽ đăng ký một khóa học bơi vì biết bơi rất hữu ích cho sức khỏe.",
+        "en": "i plan register a swimming course next month because swimming is very good for my health",
+        "feedback": "- Cấu trúc **`plan to + V`** (thiếu `to`) → `plan to register for` (hoặc `sign up for`) `a swimming course`.<br>- Nhớ viết hoa `I` đầu câu.<br>- **Sửa:** *I plan to sign up for a swimming course next month because knowing how to swim is very good for my health.*"
+      },
+      {
+        "num": 21,
+        "vi": "Tôi cố gắng luyện nói tiếng Anh mỗi ngày bằng cách nghe và lặp lại theo các video ngắn.",
+        "en": "",
+        "feedback": ""
+      },
+      {
+        "num": 22,
+        "vi": "Năm nay, tôi dự định sẽ đăng ký một câu lạc bộ chạy bộ để kết thêm nhiều bạn mới.",
+        "en": "",
+        "feedback": ""
+      },
+      {
+        "num": 23,
+        "vi": "Nếu bạn ôn tập từ vựng thường xuyên, bạn sẽ nhớ chúng lâu hơn nhiều.",
+        "en": "",
+        "feedback": ""
+      },
+      {
+        "num": 24,
+        "vi": "Tôi đã sống ở thành phố này được năm năm và tôi rất thích không khí ở đây.",
+        "en": "",
+        "feedback": ""
+      },
+      {
+        "num": 25,
+        "vi": "Đi cà phê với những người bạn thân vào chiều Chủ nhật là cách tốt nhất để bắt đầu một tuần mới.",
+        "en": "",
+        "feedback": ""
+      }
+    ];
+    // DATA_END
+
+    const STORAGE_KEY = "translation_table_v2";
+    const THEME_KEY = "translation_app_theme";
+
+    const IS_SERVER = location.protocol.startsWith("http");
+    let saveTimer = null;
+
+    function loadSaved() {
+      if (IS_SERVER) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        ITEMS.forEach(item => {
+          if (typeof saved[item.num] === "string") {
+            item.en = saved[item.num];
+          }
+        });
+      } catch (e) { }
+    }
+
+    function saveAll() {
+      if (IS_SERVER) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          fetch("/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ITEMS)
+          }).catch(() => { });
+        }, 300);
+      } else {
+        const map = {};
+        ITEMS.forEach(item => { map[item.num] = item.en; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMiniMarkdown(md) {
+      if (!md) return "";
+      const lines = md.split(/<br\s*\/?>/i);
+      return lines.map(rawLine => {
+        const trimmed = rawLine.trim();
+        let cls = "fb-warn";
+        if (/\*\*(Sửa|Nâng cao)/i.test(trimmed)) {
+          cls = "fb-fix";
+        } else if (/^-\s*(Rất tốt|Dùng|Ngữ pháp|Cấu trúc|Chia động từ)/i.test(trimmed) && !/nhầm|thiếu|sót/i.test(trimmed)) {
+          cls = "fb-good";
+        }
+
+        let html = escapeHtml(trimmed);
+        html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+        html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return `<div class="fb-line ${cls}">${html}</div>`;
+      }).join("");
+    }
+
+    function autoResize(el) {
+      el.style.height = "auto";
+      el.style.height = Math.max(88, el.scrollHeight) + "px";
+    }
+
+    let sortKey = "num";
+    let sortDir = -1; // 1 = asc, -1 = desc
+
+    function getSortedItems() {
+      return [...ITEMS].sort((a, b) => {
+        if (sortKey === "num") {
+          return (a.num - b.num) * sortDir;
+        }
+        const valA = (a[sortKey] || "").trim();
+        const valB = (b[sortKey] || "").trim();
+        if (!valA && valB) return 1 * sortDir;
+        if (valA && !valB) return -1 * sortDir;
+        return valA.localeCompare(valB, "vi") * sortDir;
+      });
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll("thead th[data-sort]").forEach(th => {
+        const key = th.dataset.sort;
+        const icon = th.querySelector(".sort-icon");
+        if (key === sortKey) {
+          th.classList.add("sorted");
+          icon.textContent = sortDir === 1 ? "▲" : "▼";
+        } else {
+          th.classList.remove("sorted");
+          icon.textContent = "↕";
+        }
+      });
+    }
+
+    function render() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      const sorted = getSortedItems();
+      updateSortHeaders();
+
+      sorted.forEach((item) => {
+        const isLocked = Boolean(item.feedback && item.feedback.trim());
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-num">${item.num}</td>
+          <td class="col-vi">${escapeHtml(item.vi)}</td>
+          <td class="col-en">
+            <textarea id="input-${item.num}" placeholder="Nhập bản dịch tiếng Anh..." ${isLocked ? "disabled" : ""}>${escapeHtml(item.en)}</textarea>
+          </td>
+          <td class="col-fb feedback-cell">
+            ${isLocked
+            ? `<div class="feedback-box">${renderMiniMarkdown(item.feedback)}</div>`
+            : `<span class="empty-fb">Chưa chấm</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const textarea = tr.querySelector(`#input-${item.num}`);
+        autoResize(textarea);
+        if (!isLocked) {
+          textarea.addEventListener("input", (e) => {
+            item.en = e.target.value;
+            autoResize(e.target);
+            saveAll();
+          });
+        }
+      });
+    }
+
+    document.querySelectorAll("thead th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) {
+          sortDir *= -1;
+        } else {
+          sortKey = key;
+          sortDir = 1;
+        }
+        render();
+      });
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const text = ITEMS.map(item =>
+        `${item.num}. ${item.en.trim() || "(chưa dịch)"}`
+      ).join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Đã copy bản dịch! Bạn dán vào chat để mình chấm nhé.");
+      } catch (e) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Đã copy bản dịch!");
+      }
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    loadSaved();
+    render();
+  </script>
+</body>
+
+</html>

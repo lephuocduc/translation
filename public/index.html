@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Dịch Việt – Anh (Gemini + Cloudflare D1)</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 860px;
+    }
+
+    thead th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    thead th:hover { color: var(--primary); }
+
+    thead th .sort-icon {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.72rem;
+      opacity: 0.45;
+    }
+
+    thead th.sorted .sort-icon {
+      opacity: 1;
+      color: var(--primary);
+    }
+
+    th.col-num, td.col-num { width: 54px; text-align: center; }
+    th.col-vi, td.col-vi { width: 28%; }
+    th.col-en, td.col-en { width: 34%; }
+    th.col-fb, td.col-fb { width: 34%; }
+
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+
+    tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.08); }
+    [data-theme="dark"] tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.06); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    td.col-num { font-weight: 700; color: var(--muted); }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    textarea:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      resize: none;
+    }
+
+    .feedback-cell { font-size: 0.9rem; line-height: 1.55; }
+
+    .feedback-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fb-line { line-height: 1.55; }
+    .fb-good { color: #15803d; }
+    .fb-warn { color: #dc2626; }
+    .fb-fix { color: #1d4ed8; }
+
+    [data-theme="dark"] .fb-good { color: #4ade80; }
+    [data-theme="dark"] .fb-warn { color: #f87171; }
+    [data-theme="dark"] .fb-fix { color: #60a5fa; }
+
+    .feedback-box code {
+      background: rgba(148, 163, 184, 0.22);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+    }
+
+    .empty-fb {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.86rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Luyện Dịch Việt – Anh</h1>
+        <p>Nhập bản dịch vào cột <strong>Bản dịch của bạn</strong> — tự động lưu lên Cloudflare D1.</p>
+      </div>
+      <div class="toolbar">
+        <button id="btnGrade" class="primary">✨ Chấm bài (Gemini)</button>
+        <button id="btnGenerate">➕ Thêm 5 câu mới</button>
+        <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num" data-sort="num">#<span class="sort-icon">▼</span></th>
+            <th class="col-vi" data-sort="vi">Tiếng Việt<span class="sort-icon">↕</span></th>
+            <th class="col-en" data-sort="en">Bản dịch của bạn<span class="sort-icon">↕</span></th>
+            <th class="col-fb" data-sort="feedback">Góp ý &amp; Sửa<span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const THEME_KEY = "translation_app_theme";
+    let ITEMS = [];
+    let sortKey = "num";
+    let sortDir = -1;
+    const saveTimers = new Map();
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMiniMarkdown(md) {
+      if (!md) return "";
+      const lines = md.split(/<br\s*\/?>/i);
+      return lines.map(rawLine => {
+        const trimmed = rawLine.trim();
+        let cls = "fb-warn";
+        if (/\*\*(Sửa|Nâng cao)/i.test(trimmed)) {
+          cls = "fb-fix";
+        } else if (/^-\s*(Rất tốt|Dùng|Ngữ pháp|Cấu trúc|Chia động từ)/i.test(trimmed) && !/nhầm|thiếu|sót/i.test(trimmed)) {
+          cls = "fb-good";
+        }
+        let html = escapeHtml(trimmed);
+        html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+        html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return `<div class="fb-line ${cls}">${html}</div>`;
+      }).join("");
+    }
+
+    function autoResize(el) {
+      el.style.height = "auto";
+      el.style.height = Math.max(88, el.scrollHeight) + "px";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function getSortedItems() {
+      return [...ITEMS].sort((a, b) => {
+        if (sortKey === "num") return (a.num - b.num) * sortDir;
+        const valA = (a[sortKey] || "").trim();
+        const valB = (b[sortKey] || "").trim();
+        if (!valA && valB) return 1 * sortDir;
+        if (valA && !valB) return -1 * sortDir;
+        return valA.localeCompare(valB, "vi") * sortDir;
+      });
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll("thead th[data-sort]").forEach(th => {
+        const key = th.dataset.sort;
+        const icon = th.querySelector(".sort-icon");
+        if (key === sortKey) {
+          th.classList.add("sorted");
+          icon.textContent = sortDir === 1 ? "▲" : "▼";
+        } else {
+          th.classList.remove("sorted");
+          icon.textContent = "↕";
+        }
+      });
+    }
+
+    function saveItem(num, en) {
+      clearTimeout(saveTimers.get(num));
+      saveTimers.set(num, setTimeout(() => {
+        fetch(`/api/items/${num}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ en })
+        }).catch(() => showToast("Lỗi kết nối khi lưu!"));
+      }, 300));
+    }
+
+    function render() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      updateSortHeaders();
+
+      getSortedItems().forEach(item => {
+        const isLocked = Boolean(item.feedback && item.feedback.trim());
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-num">${item.num}</td>
+          <td class="col-vi">${escapeHtml(item.vi)}</td>
+          <td class="col-en">
+            <textarea id="input-${item.num}" placeholder="Nhập bản dịch tiếng Anh..." ${isLocked ? "disabled" : ""}>${escapeHtml(item.en)}</textarea>
+          </td>
+          <td class="col-fb feedback-cell">
+            ${isLocked
+              ? `<div class="feedback-box">${renderMiniMarkdown(item.feedback)}</div>`
+              : `<span class="empty-fb">Chưa chấm</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const textarea = tr.querySelector(`#input-${item.num}`);
+        autoResize(textarea);
+        if (!isLocked) {
+          textarea.addEventListener("input", (e) => {
+            item.en = e.target.value;
+            autoResize(e.target);
+            saveItem(item.num, item.en);
+          });
+        }
+      });
+    }
+
+    async function loadItems() {
+      const res = await fetch("/api/items");
+      const data = await res.json();
+      ITEMS = data.items || [];
+      render();
+    }
+
+    document.getElementById("btnGrade").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang chấm...";
+      try {
+        const res = await fetch("/api/grade", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi chấm bài");
+        await loadItems();
+        showToast(data.graded ? `Đã chấm xong ${data.graded} câu!` : (data.message || "Không có câu nào chưa chấm."));
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Chấm bài (Gemini)";
+      }
+    });
+
+    document.getElementById("btnGenerate").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tạo...";
+      try {
+        const res = await fetch("/api/generate", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi tạo bài mới");
+        await loadItems();
+        showToast(`Đã thêm ${data.added} câu mới!`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "➕ Thêm 5 câu mới";
+      }
+    });
+
+    document.querySelectorAll("thead th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = 1; }
+        render();
+      });
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>
