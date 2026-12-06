@@ -143,23 +143,29 @@ Yêu cầu định dạng feedback cho từng câu (dùng <br> để xuống dò
 - Các dòng chỉ lỗi bắt đầu bằng "- ...".
 - Dòng cuối cùng là câu sửa mẫu: "- **Sửa:** *...*"
 
-Trả về JSON đúng cấu trúc:
+Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc của từng câu ở trên, KHÔNG đánh số lại từ 1):
 {
   "results": [
-    { "num": 1, "feedback": "..." }
+    { "num": ${ungraded[0].num}, "feedback": "..." }
   ],
   "updated_notes": "Nội dung Markdown cập nhật cho learning_notes gồm: Trình độ hiện tại, Điểm mạnh, Điểm yếu cần khắc phục, Định hướng cho bài tiếp theo"
 }`;
 
         const aiResult = await callAI(env.AI, prompt);
 
+        const validNums = new Set(ungraded.map(u => u.num));
         const stmts = [];
+        let matchedCount = 0;
+
         for (const r of aiResult.results || []) {
-          if (typeof r.num === "number" && typeof r.feedback === "string") {
+          const num = Number(r.num);
+          const fb = typeof r.feedback === "string" ? r.feedback.trim() : "";
+          if (validNums.has(num) && fb) {
+            matchedCount++;
             stmts.push(
               env.DB.prepare(
                 "UPDATE items SET feedback = ?, updated_at = CURRENT_TIMESTAMP WHERE num = ? AND TRIM(feedback) = ''"
-              ).bind(r.feedback, r.num)
+              ).bind(fb, num)
             );
           }
         }
@@ -175,7 +181,7 @@ Trả về JSON đúng cấu trúc:
           await env.DB.batch(stmts);
         }
 
-        return json({ ok: true, graded: (aiResult.results || []).length });
+        return json({ ok: true, graded: matchedCount });
       }
 
       // POST /api/generate — Generate 5 new tailored sentences
