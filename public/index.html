@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,7 +30,9 @@
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -142,7 +145,9 @@
       user-select: none;
     }
 
-    thead th:hover { color: var(--primary); }
+    thead th:hover {
+      color: var(--primary);
+    }
 
     thead th .sort-icon {
       display: inline-block;
@@ -156,10 +161,26 @@
       color: var(--primary);
     }
 
-    th.col-num, td.col-num { width: 54px; text-align: center; }
-    th.col-vi, td.col-vi { width: 28%; }
-    th.col-en, td.col-en { width: 34%; }
-    th.col-fb, td.col-fb { width: 34%; }
+    th.col-num,
+    td.col-num {
+      width: 54px;
+      text-align: center;
+    }
+
+    th.col-vi,
+    td.col-vi {
+      width: 28%;
+    }
+
+    th.col-en,
+    td.col-en {
+      width: 34%;
+    }
+
+    th.col-fb,
+    td.col-fb {
+      width: 34%;
+    }
 
     tbody td {
       padding: 14px;
@@ -168,11 +189,22 @@
       font-size: 0.94rem;
     }
 
-    tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.08); }
-    [data-theme="dark"] tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.06); }
-    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.08);
+    }
 
-    td.col-num { font-weight: 700; color: var(--muted); }
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.col-num {
+      font-weight: 700;
+      color: var(--muted);
+    }
 
     textarea {
       width: 100%;
@@ -201,7 +233,10 @@
       resize: none;
     }
 
-    .feedback-cell { font-size: 0.9rem; line-height: 1.55; }
+    .feedback-cell {
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
 
     .feedback-box {
       display: flex;
@@ -209,14 +244,33 @@
       gap: 4px;
     }
 
-    .fb-line { line-height: 1.55; }
-    .fb-good { color: #15803d; }
-    .fb-warn { color: #dc2626; }
-    .fb-fix { color: #1d4ed8; }
+    .fb-line {
+      line-height: 1.55;
+    }
 
-    [data-theme="dark"] .fb-good { color: #4ade80; }
-    [data-theme="dark"] .fb-warn { color: #f87171; }
-    [data-theme="dark"] .fb-fix { color: #60a5fa; }
+    .fb-good {
+      color: #15803d;
+    }
+
+    .fb-warn {
+      color: #dc2626;
+    }
+
+    .fb-fix {
+      color: #1d4ed8;
+    }
+
+    [data-theme="dark"] .fb-good {
+      color: #4ade80;
+    }
+
+    [data-theme="dark"] .fb-warn {
+      color: #f87171;
+    }
+
+    [data-theme="dark"] .fb-fix {
+      color: #60a5fa;
+    }
 
     .feedback-box code {
       background: rgba(148, 163, 184, 0.22);
@@ -270,7 +324,10 @@
       z-index: 100;
     }
 
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -283,7 +340,9 @@
       z-index: 200;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal {
       background: var(--surface);
@@ -317,16 +376,32 @@
       line-height: 1.6;
     }
 
-    .modal-body h1, .modal-body h2, .modal-body h3 {
+    .modal-body h1,
+    .modal-body h2,
+    .modal-body h3 {
       margin: 14px 0 6px;
       font-size: 1rem;
       color: var(--primary);
     }
 
-    .modal-body h1:first-child, .modal-body h2:first-child { margin-top: 0; }
-    .modal-body ul { margin: 4px 0 10px; padding-left: 20px; }
-    .modal-body li { margin: 4px 0; }
-    .modal-body p { margin: 6px 0; }
+    .modal-body h1:first-child,
+    .modal-body h2:first-child {
+      margin-top: 0;
+    }
+
+    .modal-body ul {
+      margin: 4px 0 10px;
+      padding-left: 20px;
+    }
+
+    .modal-body li {
+      margin: 4px 0;
+    }
+
+    .modal-body p {
+      margin: 6px 0;
+    }
+
     .modal-body code {
       background: rgba(148, 163, 184, 0.22);
       padding: 1px 5px;
@@ -336,6 +411,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -498,8 +574,8 @@
           </td>
           <td class="col-fb feedback-cell">
             ${isLocked
-              ? `<div class="feedback-box">${renderMiniMarkdown(item.feedback)}</div>`
-              : `<span class="empty-fb">Chưa chấm</span>`}
+            ? `<div class="feedback-box">${renderMiniMarkdown(item.feedback)}</div>`
+            : `<span class="empty-fb">Chưa chấm</span>`}
           </td>
         `;
         tbody.appendChild(tr);
@@ -664,4 +740,5 @@
     loadItems();
   </script>
 </body>
+
 </html>
