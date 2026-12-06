@@ -1,4 +1,4 @@
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 async function callGemini(apiKey, prompt) {
   if (!apiKey) {
@@ -136,6 +136,17 @@ Trả về JSON đúng cấu trúc:
 
       // POST /api/generate — Generate 5 new tailored sentences
       if (request.method === "POST" && pathname === "/api/generate") {
+        const unfinished = await env.DB.prepare(
+          "SELECT COUNT(*) AS cnt FROM items WHERE TRIM(en) = '' OR TRIM(feedback) = ''"
+        ).first();
+
+        if ((unfinished?.cnt || 0) > 0) {
+          return json({
+            ok: false,
+            error: `Bạn còn ${unfinished.cnt} câu chưa hoàn thành hoặc chưa chấm. Hãy làm và chấm xong hết rồi mới thêm câu mới nhé!`
+          }, 400);
+        }
+
         const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
         const currentNotes = noteRow?.content || "";
         const { results: recent } = await env.DB.prepare(

@@ -427,6 +427,12 @@
     });
 
     document.getElementById("btnGenerate").addEventListener("click", async (e) => {
+      const unfinishedCount = ITEMS.filter(it => !it.en.trim() || !it.feedback.trim()).length;
+      if (unfinishedCount > 0) {
+        showToast(`Bạn còn ${unfinishedCount} câu chưa hoàn thành hoặc chưa chấm. Hãy làm và chấm xong hết nhé!`);
+        return;
+      }
+
       const btn = e.currentTarget;
       btn.disabled = true;
       btn.textContent = "⏳ Đang tạo...";
