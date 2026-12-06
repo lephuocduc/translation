@@ -158,6 +158,7 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
           properties: {
             results: {
               type: "array",
+              minItems: ungraded.length,
               items: {
                 type: "object",
                 properties: {
@@ -263,6 +264,7 @@ Trả về JSON đúng cấu trúc:
           properties: {
             sentences: {
               type: "array",
+              minItems: 5,
               items: { type: "string" }
             }
           },
