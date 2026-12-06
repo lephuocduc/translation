@@ -174,7 +174,12 @@ Quy tắc định dạng:
   1) Nếu có điểm làm tốt, khen cụ thể (ví dụ: "- Rất tốt khi bạn dùng đúng..." hoặc "- Dùng ... rất chuẩn!", tuyệt đối KHÔNG viết cụt lủn "- Rất tốt...").
   2) Chỉ ra các lỗi thật sự có trong bản dịch của học viên bằng \`code\` (không bịa lỗi).
   3) Dòng cuối cùng là "- **Sửa:** *câu sửa tự nhiên*".
-- Trong "updated_notes": dùng ký tự xuống dòng \\n chuẩn Markdown (KHÔNG dùng <br>), gồm 4 mục ngắn gọn: ## Trình độ hiện tại, ## Điểm mạnh, ## Điểm yếu cần khắc phục, ## Định hướng cho bài tiếp theo.`;
+- Trong "updated_notes": dùng ký tự xuống dòng \\n chuẩn Markdown (KHÔNG dùng <br>), giữ nguyên cấu trúc 5 mục chi tiết để lần sau ra bài chính xác:
+  ## 1. Trình độ hiện tại & Tổng quan
+  ## 2. Kỹ năng đã thành thạo (Đã vững)
+  ## 3. Điểm yếu cần khắc phục (Ưu tiên luyện — ghi kèm ví dụ lỗi cụ thể)
+  ## 4. Cụm từ & Collocation đáng nhớ đã học
+  ## 5. Lộ trình cho 5 câu tiếp theo.`;
 
         const gradeSchema = {
           type: "object",
