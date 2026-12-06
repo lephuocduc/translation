@@ -53,13 +53,13 @@ async function callAI(ai, prompt, jsonSchema) {
     response_format: jsonSchema
       ? { type: "json_schema", json_schema: jsonSchema }
       : { type: "json_object" },
-    max_tokens: 2048,
+    max_tokens: 4096,
     temperature: 0.3
   });
 
-  const raw = res?.response;
+  const raw = res?.response ?? res?.choices?.[0]?.message?.content;
   if (!raw) {
-    throw new Error("Workers AI không trả về nội dung hợp lệ.");
+    throw new Error("Workers AI không trả về nội dung hợp lệ: " + JSON.stringify(res).slice(0, 150));
   }
   if (typeof raw === "object") return raw;
 
@@ -71,7 +71,7 @@ async function callAI(ai, prompt, jsonSchema) {
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start === -1 || end === -1) {
-    throw new Error("Không phân tích được JSON từ AI.");
+    throw new Error("Không phân tích được JSON từ AI: " + cleaned.slice(0, 150));
   }
   return safeParseJson(cleaned.slice(start, end + 1));
 }
