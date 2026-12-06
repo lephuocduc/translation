@@ -1,4 +1,4 @@
-const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const AI_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
 
 function safeParseJson(text) {
   try {
@@ -131,27 +131,24 @@ export default {
         const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
         const currentNotes = noteRow?.content || "";
 
-        const prompt = `Bạn là giáo viên tiếng Anh chấm bài dịch Việt -> Anh cho học viên Việt Nam.
-Dưới đây là ghi chú học tập hiện tại của học viên:
+        const prompt = `Bạn là giáo viên tiếng Anh thân thiện, chấm bài dịch Việt -> Anh cho học viên Việt Nam.
+Phong cách chấm: ngắn gọn, đi thẳng vào lỗi quan trọng, tự nhiên như người thật, KHÔNG dài dòng.
+
+Ví dụ mẫu phong cách chấm chuẩn:
+- Câu 13 (VI: "Nghe nhạc nhẹ vào buổi tối là một cách hiệu quả để giải tỏa căng thẳng sau một ngày dài." | EN: "listening chill music at night is a good way to relieve stress after a long day")
+  feedback: "- Dùng \`relieve stress\` và chia \`is\` sau chủ ngữ \`V-ing\` rất chuẩn!<br>- Thiếu giới từ \`to\` sau \`listen\` → **\`Listening to\`** \`soft/relaxing music\`.<br>- \\"Vào buổi tối\\" là \`in the evening\`; \\"hiệu quả\\" là \`an effective way\`.<br>- **Sửa:** *Listening to soft music in the evening is an effective way to relieve stress after a long day.*"
+
+Ghi chú học tập hiện tại của học viên:
 ---
 ${currentNotes}
 ---
 
-Hãy chấm CHỈ các câu sau đây:
+Hãy chấm CHỈ các câu sau đây (GIỮ NGUYÊN số "num" gốc, KHÔNG đánh số lại):
 ${JSON.stringify(ungraded, null, 2)}
 
-Yêu cầu định dạng feedback cho từng câu (dùng <br> để xuống dòng, dùng **đậm**, *nghiêng*, \`code\`):
-- Dòng khen bắt đầu bằng "- Rất tốt..." hoặc "- Dùng..." (nếu có điểm làm tốt).
-- Các dòng chỉ lỗi bắt đầu bằng "- ...".
-- Dòng cuối cùng là câu sửa mẫu: "- **Sửa:** *...*"
-
-Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc của từng câu ở trên, KHÔNG đánh số lại từ 1):
-{
-  "results": [
-    { "num": ${ungraded[0].num}, "feedback": "..." }
-  ],
-  "updated_notes": "Nội dung Markdown cập nhật cho learning_notes gồm: Trình độ hiện tại, Điểm mạnh, Điểm yếu cần khắc phục, Định hướng cho bài tiếp theo"
-}`;
+Quy tắc định dạng:
+- Trong "feedback": dùng <br> để xuống dòng (tối đa 3–4 gạch đầu dòng: 1 dòng khen bắt đầu bằng "- Rất tốt..." hoặc "- Dùng...", 1–2 dòng chỉ lỗi cụ thể dùng \`code\`, dòng cuối là "- **Sửa:** *câu sửa tự nhiên*").
+- Trong "updated_notes": dùng ký tự xuống dòng \\n chuẩn Markdown (KHÔNG dùng <br>), gồm 4 mục ngắn gọn: ## Trình độ hiện tại, ## Điểm mạnh, ## Điểm yếu cần khắc phục, ## Định hướng cho bài tiếp theo.`;
 
         const gradeSchema = {
           type: "object",
