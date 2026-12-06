@@ -37,7 +37,7 @@ function safeParseJson(text) {
   }
 }
 
-async function callAI(ai, prompt) {
+async function callAI(ai, prompt, jsonSchema) {
   if (!ai) {
     throw new Error("Thiếu binding AI trong wrangler.jsonc");
   }
@@ -46,11 +46,13 @@ async function callAI(ai, prompt) {
     messages: [
       {
         role: "system",
-        content: "Bạn là giáo viên tiếng Anh chuyên chấm bài dịch Việt -> Anh cho người Việt. Luôn trả về duy nhất 1 JSON hợp lệ (escape xuống dòng bằng \\n trong chuỗi), không kèm văn bản thừa ngoài JSON."
+        content: "Bạn là giáo viên tiếng Anh chuyên chấm bài dịch Việt -> Anh cho người Việt. Luôn trả về đúng JSON theo schema."
       },
       { role: "user", content: prompt }
     ],
-    response_format: { type: "json_object" },
+    response_format: jsonSchema
+      ? { type: "json_schema", json_schema: jsonSchema }
+      : { type: "json_object" },
     max_tokens: 2048,
     temperature: 0.3
   });
@@ -151,7 +153,26 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
   "updated_notes": "Nội dung Markdown cập nhật cho learning_notes gồm: Trình độ hiện tại, Điểm mạnh, Điểm yếu cần khắc phục, Định hướng cho bài tiếp theo"
 }`;
 
-        const aiResult = await callAI(env.AI, prompt);
+        const gradeSchema = {
+          type: "object",
+          properties: {
+            results: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  num: { type: "integer" },
+                  feedback: { type: "string" }
+                },
+                required: ["num", "feedback"]
+              }
+            },
+            updated_notes: { type: "string" }
+          },
+          required: ["results", "updated_notes"]
+        };
+
+        const aiResult = await callAI(env.AI, prompt, gradeSchema);
 
         const validNums = new Set(ungraded.map(u => u.num));
         const rawResults = Array.isArray(aiResult.results) ? aiResult.results : [];
@@ -236,7 +257,18 @@ Trả về JSON đúng cấu trúc:
   "sentences": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"]
 }`;
 
-        const aiResult = await callAI(env.AI, prompt);
+        const genSchema = {
+          type: "object",
+          properties: {
+            sentences: {
+              type: "array",
+              items: { type: "string" }
+            }
+          },
+          required: ["sentences"]
+        };
+
+        const aiResult = await callAI(env.AI, prompt, genSchema);
         const sentences = Array.isArray(aiResult.sentences) ? aiResult.sentences.slice(0, 5) : [];
 
         const stmts = sentences.map((vi, idx) =>
