@@ -181,7 +181,7 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
 
         rawResults.forEach((r, idx) => {
           let num = Number(r?.num ?? r?.id);
-          if (!validNums.has(num) && rawResults.length === ungraded.length) {
+          if (!validNums.has(num) && idx < ungraded.length) {
             num = ungraded[idx].num;
           }
           let fb = "";
@@ -191,6 +191,7 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
             fb = r.feedback.map(s => String(s).trim()).filter(Boolean).join("<br>");
           }
           if (validNums.has(num) && fb) {
+            validNums.delete(num);
             matchedCount++;
             stmts.push(
               env.DB.prepare(
@@ -203,7 +204,7 @@ Trả về JSON đúng cấu trúc (GIỮ NGUYÊN giá trị số "num" gốc c�
         if (matchedCount === 0) {
           return json({
             ok: false,
-            error: "AI trả về định dạng chưa khớp, bạn bấm Chấm bài lại nhé!"
+            error: "AI trả về định dạng chưa khớp: " + JSON.stringify(aiResult).slice(0, 140)
           }, 500);
         }
 
