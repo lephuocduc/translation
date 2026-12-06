@@ -314,8 +314,17 @@ Trả về JSON đúng cấu trúc:
         return json({ ok: true, added: stmts.length });
       }
 
-      // Serve static assets (public/index.html)
-      return env.ASSETS.fetch(request);
+      // Serve static assets (public/index.html) with no-cache so updates show immediately
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      if ((headers.get("content-type") || "").includes("text/html")) {
+        headers.set("cache-control", "no-cache, no-store, must-revalidate");
+      }
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers
+      });
     } catch (err) {
       return json({ ok: false, error: err.message || "Internal Server Error" }, 500);
     }
