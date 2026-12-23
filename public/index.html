@@ -284,6 +284,53 @@
       font-size: 0.86em;
     }
 
+    .fb-fix-actions {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-speak {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      border-color: rgba(37, 99, 235, 0.25);
+      color: var(--primary);
+      box-shadow: none;
+    }
+
+    .btn-speak:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-speak.speaking {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-speak {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .btn-speak:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: #60a5fa;
+      color: #bfdbfe;
+    }
+
+    [data-theme="dark"] .btn-speak.speaking {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
     .empty-fb {
       color: var(--muted);
       font-style: italic;
@@ -576,6 +623,133 @@
         .replace(/"/g, "&quot;");
     }
 
+    let activeSpeakBtn = null;
+    let speechSessionId = 0;
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      return window.speechSynthesis.getVoices() || [];
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    }
+
+    function pickUKVoice() {
+      const voices = loadVoices();
+      const ukVoices = voices.filter(v =>
+        /^en[-_]GB\b/i.test(v.lang || "") ||
+        /\b(UK|British|United Kingdom)\b/i.test(v.name || "")
+      );
+      if (!ukVoices.length) return null;
+
+      const score = (v) => {
+        const name = (v.name || "").toLowerCase();
+        let s = 0;
+        if (/^en[-_]GB$/i.test(v.lang || "")) s += 10;
+        if (/natural|neural|online|premium|enhanced/i.test(name)) s += 50;
+        if (/google uk english/i.test(name)) s += 40;
+        if (/\b(sonia|libby|ryan|serena|daniel|martha|arthur|kate|oliver|stephanie)\b/i.test(name)) s += 30;
+        if (/\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester|superstar|wobble|whisper)\b/i.test(name)) s -= 100;
+        if (v.localService) s += 5;
+        return s;
+      };
+
+      ukVoices.sort((a, b) => score(b) - score(a));
+      return ukVoices[0];
+    }
+
+    function splitSentences(text) {
+      const raw = text.match(/(?:[^.!?]|[.!?](?!\s|$))+[.!?]*/g);
+      if (!raw) return [text];
+      const merged = [];
+      for (const part of raw) {
+        const chunk = part.trim();
+        if (!chunk) continue;
+        if (merged.length && /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|e\.g|i\.e|etc)\.$/i.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += " " + chunk;
+        } else {
+          merged.push(chunk);
+        }
+      }
+      return merged;
+    }
+
+    function resetSpeakBtn(btn) {
+      if (!btn) return;
+      btn.classList.remove("speaking");
+      btn.textContent = "🔊 Nghe (UK)";
+    }
+
+    function stopSpeaking() {
+      speechSessionId++;
+      if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        window.speechSynthesis.cancel();
+      }
+      resetSpeakBtn(activeSpeakBtn);
+      activeSpeakBtn = null;
+    }
+
+    function toggleSpeakUK(btn, text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Trình duyệt không hỗ trợ đọc giọng nói!");
+        return;
+      }
+      const clean = (text || "").trim();
+      if (!clean) return;
+
+      const isSameBtn = activeSpeakBtn === btn;
+      stopSpeaking();
+      if (isSameBtn) return;
+
+      const sessionId = ++speechSessionId;
+      const voice = pickUKVoice();
+      const sentences = splitSentences(clean);
+
+      activeSpeakBtn = btn;
+      btn.classList.add("speaking");
+      btn.textContent = "⏹ Dừng";
+
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+
+      sentences.forEach((sentence, idx) => {
+        const u = new SpeechSynthesisUtterance(sentence);
+        u.lang = "en-GB";
+        if (voice) u.voice = voice;
+        u.rate = 0.98;
+        u.pitch = 1.0;
+
+        if (idx === sentences.length - 1) {
+          u.onend = () => {
+            if (sessionId !== speechSessionId) return;
+            resetSpeakBtn(btn);
+            if (activeSpeakBtn === btn) activeSpeakBtn = null;
+          };
+        }
+        u.onerror = (ev) => {
+          if (sessionId !== speechSessionId) return;
+          if (ev.error === "canceled" || ev.error === "interrupted") return;
+          resetSpeakBtn(btn);
+          if (activeSpeakBtn === btn) activeSpeakBtn = null;
+          showToast("Không thể phát âm thanh trên trình duyệt này.");
+        };
+
+        window.speechSynthesis.speak(u);
+      });
+    }
+
+    function extractFixText(rawLine) {
+      return rawLine
+        .trim()
+        .replace(/^-\s*/, "")
+        .replace(/^\*\*(?:Sửa|Nâng cao)[^*]*\*\*\s*:?\s*/i, "")
+        .replace(/[*`]/g, "")
+        .trim();
+    }
+
     function renderMiniMarkdown(md) {
       if (!md) return "";
       const lines = md.split(/<br\s*\/?>/i);
@@ -596,7 +770,15 @@
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
         html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        return `<div class="fb-line ${cls}">${html}</div>`;
+
+        let speakBtnHtml = "";
+        if (isFix) {
+          const fixText = extractFixText(trimmed);
+          if (fixText) {
+            speakBtnHtml = `<div class="fb-fix-actions"><button type="button" class="btn-speak" data-speak="${escapeHtml(fixText)}" title="Nghe đọc đoạn đã sửa (giọng Anh - UK)">🔊 Nghe (UK)</button></div>`;
+          }
+        }
+        return `<div class="fb-line ${cls}">${html}${speakBtnHtml}</div>`;
       }).join("");
     }
 
@@ -692,6 +874,7 @@
     }
 
     async function loadItems(page = currentPage) {
+      stopSpeaking();
       const dir = sortDir === 1 ? "asc" : "desc";
       const res = await fetch(`/api/items?page=${page}&limit=${PAGE_SIZE}&sort=${sortKey}&dir=${dir}`, {
         cache: "no-store"
@@ -704,6 +887,14 @@
       totalItems = data.total || 0;
       render();
     }
+
+    document.getElementById("tableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-speak");
+      if (!btn) return;
+      toggleSpeakUK(btn, btn.dataset.speak || "");
+    });
+
+    window.addEventListener("beforeunload", stopSpeaking);
 
     document.getElementById("btnPrev").addEventListener("click", () => {
       if (currentPage > 1) loadItems(currentPage - 1);
