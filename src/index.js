@@ -1,36 +1,75 @@
 const AI_MODEL = "@cf/openai/gpt-oss-120b";
-const TTS_VOICES = [
-  { model: "@cf/deepgram/aura-2-en", speaker: "draco" },  // UK Male (warm, natural baritone)
-  { model: "@cf/deepgram/aura-1", speaker: "helios" }     // UK Male fallback (clear, professional)
+const DEFAULT_ELEVENLABS_VOICE_ID = "onwK4e9ZLuTAKqWW03F9"; // Daniel — British Male (Steady Broadcaster)
+const DEFAULT_ELEVENLABS_MODEL_ID = "eleven_flash_v2_5";    // ~100ms latency, 50% credit cost
+const TTS_FALLBACK_VOICES = [
+  { model: "@cf/deepgram/aura-2-en", speaker: "draco" },  // UK Male (warm baritone)
+  { model: "@cf/deepgram/aura-1", speaker: "helios" }     // UK Male fallback
 ];
 
-async function synthesizeUKMaleAudio(ai, text) {
-  let lastError = "TTS failed";
-  for (const { model, speaker } of TTS_VOICES) {
-    try {
-      const resp = await ai.run(
-        model,
-        { text, speaker, encoding: "mp3" },
-        { returnRawResponse: true }
-      );
-      if (resp && resp.ok) {
-        const ct = (resp.headers.get("content-type") || "").toLowerCase();
-        if (!ct.includes("application/json")) {
-          const buf = await resp.arrayBuffer();
-          if (buf.byteLength > 0) {
-            return { buf, speaker };
-          }
-        } else {
-          lastError = await resp.text().catch(() => "Unexpected JSON from TTS");
+async function synthesizeElevenLabsStream(env, text) {
+  const voiceId = (env.ELEVENLABS_VOICE_ID || DEFAULT_ELEVENLABS_VOICE_ID).trim();
+  const modelId = (env.ELEVENLABS_MODEL_ID || DEFAULT_ELEVENLABS_MODEL_ID).trim();
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/stream?output_format=mp3_44100_128`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": env.ELEVENLABS_API_KEY,
+        "Content-Type": "application/json",
+        "Accept": "audio/mpeg"
+      },
+      body: JSON.stringify({
+        text,
+        model_id: modelId,
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75
         }
-      } else {
-        const errBody = resp ? await resp.text().catch(() => "") : "No response";
-        lastError = `HTTP ${resp?.status || 500}: ${errBody.slice(0, 140)}`;
-      }
+      })
+    }
+  );
+  if (!res.ok || !res.body) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`ElevenLabs HTTP ${res.status}: ${errText.slice(0, 140)}`);
+  }
+  return { body: res.body, provider: "elevenlabs", speaker: voiceId };
+}
+
+async function synthesizeUKMaleStream(env, text) {
+  let lastError = "TTS failed";
+
+  if (env.ELEVENLABS_API_KEY) {
+    try {
+      return await synthesizeElevenLabsStream(env, text);
     } catch (err) {
       lastError = err?.message || String(err);
     }
   }
+
+  if (env.AI) {
+    for (const { model, speaker } of TTS_FALLBACK_VOICES) {
+      try {
+        const resp = await env.AI.run(
+          model,
+          { text, speaker, encoding: "mp3", bit_rate: 48000 },
+          { returnRawResponse: true }
+        );
+        if (resp && resp.ok && resp.body) {
+          const ct = (resp.headers.get("content-type") || "").toLowerCase();
+          if (!ct.includes("application/json")) {
+            return { body: resp.body, provider: "workers-ai", speaker };
+          }
+          lastError = await resp.text().catch(() => "Unexpected JSON from TTS");
+        } else {
+          const errBody = resp ? await resp.text().catch(() => "") : "No response";
+          lastError = `HTTP ${resp?.status || 500}: ${errBody.slice(0, 140)}`;
+        }
+      } catch (err) {
+        lastError = err?.message || String(err);
+      }
+    }
+  }
+
   throw new Error(lastError);
 }
 
@@ -118,7 +157,7 @@ function json(data, status = 200) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
 
@@ -353,13 +392,16 @@ Trả về JSON đúng cấu trúc:
         return json({ ok: true, added: stmts.length });
       }
 
-      // POST /api/tts — Natural UK male neural TTS (Deepgram Aura-2 Draco)
-      if (request.method === "POST" && pathname === "/api/tts") {
-        if (!env.AI) {
-          return json({ ok: false, error: "Thiếu binding AI trong wrangler.jsonc" }, 500);
+      // GET or POST /api/tts — Streaming UK male TTS (ElevenLabs Daniel -> Deepgram Aura-2 Draco)
+      if ((request.method === "GET" || request.method === "POST") && pathname === "/api/tts") {
+        let text = "";
+        if (request.method === "GET") {
+          text = (url.searchParams.get("text") || "").trim();
+        } else {
+          const body = await request.json().catch(() => ({}));
+          text = typeof body.text === "string" ? body.text.trim() : "";
         }
-        const body = await request.json().catch(() => ({}));
-        const text = typeof body.text === "string" ? body.text.trim() : "";
+
         if (!text) {
           return json({ ok: false, error: "Thiếu nội dung cần đọc." }, 400);
         }
@@ -367,16 +409,39 @@ Trả về JSON đúng cấu trúc:
           return json({ ok: false, error: "Đoạn văn quá 2000 ký tự." }, 400);
         }
 
-        const { buf, speaker } = await synthesizeUKMaleAudio(env.AI, text);
-        return new Response(buf, {
+        const providerTag = env.ELEVENLABS_API_KEY
+          ? `el-${env.ELEVENLABS_VOICE_ID || DEFAULT_ELEVENLABS_VOICE_ID}-${env.ELEVENLABS_MODEL_ID || DEFAULT_ELEVENLABS_MODEL_ID}`
+          : "cf-draco";
+        const cache = typeof caches !== "undefined" ? caches.default : null;
+        const cacheKey = new Request(
+          `${url.origin}/api/tts?p=${encodeURIComponent(providerTag)}&text=${encodeURIComponent(text)}`,
+          { method: "GET" }
+        );
+
+        if (cache) {
+          const cached = await cache.match(cacheKey);
+          if (cached) return cached;
+        }
+
+        const { body, provider, speaker } = await synthesizeUKMaleStream(env, text);
+        const cacheControl = provider === "elevenlabs"
+          ? "public, max-age=2592000, immutable"
+          : "public, max-age=300";
+        const audioRes = new Response(body, {
           status: 200,
           headers: {
             "Content-Type": "audio/mpeg",
-            "Content-Length": String(buf.byteLength),
+            "X-TTS-Provider": provider,
             "X-TTS-Speaker": speaker,
-            "Cache-Control": "public, max-age=2592000, immutable"
+            "Cache-Control": cacheControl
           }
         });
+
+        if (cache && ctx && typeof ctx.waitUntil === "function") {
+          ctx.waitUntil(cache.put(cacheKey, audioRes.clone()));
+        }
+
+        return audioRes;
       }
 
       // Serve static assets (public/index.html) with no-cache so updates show immediately

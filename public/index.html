@@ -623,15 +623,12 @@
         .replace(/"/g, "&quot;");
     }
 
-    const TTS_CACHE_NAME = "translation-tts-uk-male-v1";
     const SPEAK_BTN_LABEL = "🔊 Nghe (UK Nam)";
-    const SILENT_WAV = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+    const TTS_URL_VERSION = "v2";
 
     const ttsAudio = new Audio();
     ttsAudio.preload = "auto";
-    const audioUrlCache = new Map();
     let activeSpeakBtn = null;
-    let activeFetchController = null;
     let speechSessionId = 0;
 
     function loadVoices() {
@@ -685,17 +682,6 @@
       return merged;
     }
 
-    function hashTextKey(str) {
-      let h1 = 0x811c9dc5;
-      let h2 = 5381;
-      for (let i = 0; i < str.length; i++) {
-        const c = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ c, 0x01000193);
-        h2 = Math.imul(h2, 33) ^ c;
-      }
-      return `${(h1 >>> 0).toString(36)}_${(h2 >>> 0).toString(36)}_${str.length}`;
-    }
-
     function resetSpeakBtn(btn) {
       if (!btn) return;
       btn.classList.remove("speaking");
@@ -704,10 +690,7 @@
 
     function stopSpeaking() {
       speechSessionId++;
-      if (activeFetchController) {
-        activeFetchController.abort();
-        activeFetchController = null;
-      }
+      ttsAudio.onplaying = null;
       ttsAudio.onended = null;
       ttsAudio.onerror = null;
       try {
@@ -763,81 +746,7 @@
       });
     }
 
-    async function playAudioUrl(btn, blobUrl, sessionId) {
-      if (sessionId !== speechSessionId) return;
-      ttsAudio.onended = () => {
-        if (sessionId !== speechSessionId) return;
-        resetSpeakBtn(btn);
-        if (activeSpeakBtn === btn) activeSpeakBtn = null;
-      };
-      ttsAudio.onerror = () => {
-        if (sessionId !== speechSessionId) return;
-        resetSpeakBtn(btn);
-        if (activeSpeakBtn === btn) activeSpeakBtn = null;
-        showToast("Không thể phát file âm thanh.");
-      };
-      if (ttsAudio.src === blobUrl) {
-        try { ttsAudio.currentTime = 0; } catch { }
-      } else {
-        ttsAudio.src = blobUrl;
-      }
-      btn.classList.add("speaking");
-      btn.textContent = "⏹ Dừng";
-      await ttsAudio.play();
-    }
-
-    async function fetchOrLoadUKAudio(text, signal) {
-      const memUrl = audioUrlCache.get(text);
-      if (memUrl) return memUrl;
-
-      const cacheReq = new Request(`${location.origin}/_tts_cache/draco/${hashTextKey(text)}`);
-      if ("caches" in window) {
-        try {
-          const cache = await caches.open(TTS_CACHE_NAME);
-          const cached = await cache.match(cacheReq);
-          if (cached) {
-            const blob = await cached.blob();
-            if (blob.size > 0) {
-              const url = URL.createObjectURL(blob);
-              audioUrlCache.set(text, url);
-              return url;
-            }
-          }
-        } catch { }
-      }
-
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-        signal
-      });
-      if (!res.ok) {
-        throw new Error(`TTS HTTP ${res.status}`);
-      }
-      const ct = (res.headers.get("content-type") || "").toLowerCase();
-      if (!ct.includes("audio")) {
-        throw new Error("Invalid TTS audio response");
-      }
-
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty TTS audio");
-
-      if ("caches" in window) {
-        try {
-          const cache = await caches.open(TTS_CACHE_NAME);
-          await cache.put(cacheReq, new Response(blob, {
-            headers: { "Content-Type": "audio/mpeg" }
-          }));
-        } catch { }
-      }
-
-      const url = URL.createObjectURL(blob);
-      audioUrlCache.set(text, url);
-      return url;
-    }
-
-    async function toggleSpeakUK(btn, text) {
+    function toggleSpeakUK(btn, text) {
       const clean = (text || "").trim();
       if (!clean) return;
 
@@ -847,55 +756,42 @@
 
       const sessionId = ++speechSessionId;
       activeSpeakBtn = btn;
+      btn.classList.add("speaking");
+      btn.textContent = "⏳ Đang tải...";
 
-      // Fast path: play synchronously from memory cache (best for iOS Safari)
-      const memUrl = audioUrlCache.get(clean);
-      if (memUrl) {
-        try {
-          await playAudioUrl(btn, memUrl, sessionId);
-        } catch {
-          if (sessionId === speechSessionId) {
-            speakBrowserFallback(btn, clean, sessionId);
-          }
-        }
-        return;
-      }
+      const streamUrl = `${location.origin}/api/tts?v=${TTS_URL_VERSION}&text=${encodeURIComponent(clean)}`;
 
-      // Synchronously unlock HTMLAudioElement inside user gesture for iOS Safari
-      try {
+      ttsAudio.onplaying = () => {
+        if (sessionId !== speechSessionId) return;
+        btn.textContent = "⏹ Dừng";
+      };
+      ttsAudio.onended = () => {
+        if (sessionId !== speechSessionId) return;
+        resetSpeakBtn(btn);
+        if (activeSpeakBtn === btn) activeSpeakBtn = null;
+      };
+      ttsAudio.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        ttsAudio.onplaying = null;
         ttsAudio.onended = null;
         ttsAudio.onerror = null;
-        ttsAudio.src = SILENT_WAV;
-        ttsAudio.play().catch(() => { });
-      } catch { }
-
-      btn.classList.add("speaking");
-      btn.textContent = "⏳ Đang tạo giọng...";
-
-      const controller = new AbortController();
-      activeFetchController = controller;
-
-      try {
-        const blobUrl = await fetchOrLoadUKAudio(clean, controller.signal);
-        if (sessionId !== speechSessionId) return;
-        activeFetchController = null;
-        try {
-          await playAudioUrl(btn, blobUrl, sessionId);
-        } catch (playErr) {
-          if (sessionId !== speechSessionId) return;
-          if (playErr?.name === "NotAllowedError") {
-            resetSpeakBtn(btn);
-            if (activeSpeakBtn === btn) activeSpeakBtn = null;
-            showToast("Giọng đọc đã tải xong — bấm nghe lại nhé!");
-          } else {
-            throw playErr;
-          }
-        }
-      } catch (err) {
-        if (err?.name === "AbortError" || sessionId !== speechSessionId) return;
-        activeFetchController = null;
         showToast("Dùng giọng dự phòng của thiết bị.");
         speakBrowserFallback(btn, clean, sessionId);
+      };
+
+      if (ttsAudio.src === streamUrl) {
+        try { ttsAudio.currentTime = 0; } catch { }
+      } else {
+        ttsAudio.src = streamUrl;
+      }
+
+      const playPromise = ttsAudio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch((err) => {
+          if (sessionId !== speechSessionId || err?.name === "AbortError") return;
+          showToast("Dùng giọng dự phòng của thiết bị.");
+          speakBrowserFallback(btn, clean, sessionId);
+        });
       }
     }
 
