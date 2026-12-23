@@ -156,13 +156,78 @@ function json(data, status = 200) {
   });
 }
 
+async function computePinToken(pin) {
+  const data = new TextEncoder().encode(`translation-app-pin:${pin}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function getCookie(request, name) {
+  const cookieHeader = request.headers.get("cookie") || "";
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) return decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return "";
+}
+
+async function isAuthorized(request, env) {
+  const pin = (env.APP_PIN || "").trim();
+  if (!pin) return true;
+  const headerPin = (request.headers.get("x-app-pin") || "").trim();
+  if (headerPin && headerPin === pin) return true;
+  const cookieToken = getCookie(request, "app_auth");
+  if (!cookieToken) return false;
+  const expected = await computePinToken(pin);
+  return cookieToken === expected;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
 
     try {
-      // GET /api/items?page=1&limit=10&sort=num&dir=desc
+      // GET /api/auth/status
+      if (request.method === "GET" && pathname === "/api/auth/status") {
+        const required = Boolean((env.APP_PIN || "").trim());
+        const authorized = await isAuthorized(request, env);
+        return json({ required, authorized });
+      }
+
+      // POST /api/auth/verify
+      if (request.method === "POST" && pathname === "/api/auth/verify") {
+        const expectedPin = (env.APP_PIN || "").trim();
+        if (!expectedPin) {
+          return json({ ok: true });
+        }
+        const body = await request.json().catch(() => ({}));
+        const submittedPin = typeof body.pin === "string" ? body.pin.trim() : "";
+        if (!submittedPin || submittedPin !== expectedPin) {
+          return json({ ok: false, error: "Mã PIN không đúng!" }, 401);
+        }
+        const token = await computePinToken(expectedPin);
+        const secureAttr = url.protocol === "https:" ? "; Secure" : "";
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Set-Cookie": `app_auth=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secureAttr}`
+          }
+        });
+      }
+
+      // Protect all other /api/* endpoints when APP_PIN secret is configured
+      if (pathname.startsWith("/api/")) {
+        const ok = await isAuthorized(request, env);
+        if (!ok) {
+          return json({ ok: false, error: "Vui lòng nhập mã PIN để tiếp tục.", authRequired: true }, 401);
+        }
+      }
+
+      // GET /api/items?page=1&limit=10&sort=num&dir=desc&q=&status=all
       if (request.method === "GET" && pathname === "/api/items") {
         const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
         const limit = Math.min(50, Math.max(5, Number(url.searchParams.get("limit")) || 10));
@@ -172,13 +237,38 @@ export default {
         const sortCol = allowedSort[url.searchParams.get("sort")] || "num";
         const dir = url.searchParams.get("dir") === "asc" ? "ASC" : "DESC";
 
+        const q = (url.searchParams.get("q") || "").trim();
+        const status = url.searchParams.get("status") || "all";
+
+        const whereParts = [];
+        const filterParams = [];
+
+        if (status === "ungraded") {
+          whereParts.push("TRIM(feedback) = ''");
+        } else if (status === "graded") {
+          whereParts.push("TRIM(feedback) != ''");
+        }
+
+        if (q) {
+          const like = `%${q}%`;
+          if (/^\d+$/.test(q)) {
+            whereParts.push("(num = ? OR vi LIKE ? OR en LIKE ? OR feedback LIKE ?)");
+            filterParams.push(Number(q), like, like, like);
+          } else {
+            whereParts.push("(vi LIKE ? OR en LIKE ? OR feedback LIKE ?)");
+            filterParams.push(like, like, like);
+          }
+        }
+
+        const whereSql = whereParts.length ? `WHERE ${whereParts.join(" AND ")}` : "";
+
         const [itemsRes, statsRes] = await env.DB.batch([
           env.DB.prepare(
-            `SELECT num, vi, en, feedback FROM items ORDER BY ${sortCol} ${dir} LIMIT ? OFFSET ?`
-          ).bind(limit, offset),
+            `SELECT num, vi, en, feedback FROM items ${whereSql} ORDER BY ${sortCol} ${dir} LIMIT ? OFFSET ?`
+          ).bind(...filterParams, limit, offset),
           env.DB.prepare(
-            "SELECT COUNT(*) AS total, SUM(CASE WHEN TRIM(en) = '' OR TRIM(feedback) = '' THEN 1 ELSE 0 END) AS unfinished FROM items"
-          )
+            `SELECT COUNT(*) AS total, SUM(CASE WHEN TRIM(en) = '' OR TRIM(feedback) = '' THEN 1 ELSE 0 END) AS unfinished FROM items ${whereSql}`
+          ).bind(...filterParams)
         ]);
 
         const total = statsRes.results?.[0]?.total || 0;
