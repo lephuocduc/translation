@@ -1,4 +1,38 @@
 const AI_MODEL = "@cf/openai/gpt-oss-120b";
+const TTS_VOICES = [
+  { model: "@cf/deepgram/aura-2-en", speaker: "draco" },  // UK Male (warm, natural baritone)
+  { model: "@cf/deepgram/aura-1", speaker: "helios" }     // UK Male fallback (clear, professional)
+];
+
+async function synthesizeUKMaleAudio(ai, text) {
+  let lastError = "TTS failed";
+  for (const { model, speaker } of TTS_VOICES) {
+    try {
+      const resp = await ai.run(
+        model,
+        { text, speaker, encoding: "mp3" },
+        { returnRawResponse: true }
+      );
+      if (resp && resp.ok) {
+        const ct = (resp.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) {
+          const buf = await resp.arrayBuffer();
+          if (buf.byteLength > 0) {
+            return { buf, speaker };
+          }
+        } else {
+          lastError = await resp.text().catch(() => "Unexpected JSON from TTS");
+        }
+      } else {
+        const errBody = resp ? await resp.text().catch(() => "") : "No response";
+        lastError = `HTTP ${resp?.status || 500}: ${errBody.slice(0, 140)}`;
+      }
+    } catch (err) {
+      lastError = err?.message || String(err);
+    }
+  }
+  throw new Error(lastError);
+}
 
 function safeParseJson(text) {
   try {
@@ -317,6 +351,32 @@ Trả về JSON đúng cấu trúc:
         }
 
         return json({ ok: true, added: stmts.length });
+      }
+
+      // POST /api/tts — Natural UK male neural TTS (Deepgram Aura-2 Draco)
+      if (request.method === "POST" && pathname === "/api/tts") {
+        if (!env.AI) {
+          return json({ ok: false, error: "Thiếu binding AI trong wrangler.jsonc" }, 500);
+        }
+        const body = await request.json().catch(() => ({}));
+        const text = typeof body.text === "string" ? body.text.trim() : "";
+        if (!text) {
+          return json({ ok: false, error: "Thiếu nội dung cần đọc." }, 400);
+        }
+        if (text.length > 2000) {
+          return json({ ok: false, error: "Đoạn văn quá 2000 ký tự." }, 400);
+        }
+
+        const { buf, speaker } = await synthesizeUKMaleAudio(env.AI, text);
+        return new Response(buf, {
+          status: 200,
+          headers: {
+            "Content-Type": "audio/mpeg",
+            "Content-Length": String(buf.byteLength),
+            "X-TTS-Speaker": speaker,
+            "Cache-Control": "public, max-age=2592000, immutable"
+          }
+        });
       }
 
       // Serve static assets (public/index.html) with no-cache so updates show immediately

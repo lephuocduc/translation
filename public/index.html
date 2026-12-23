@@ -623,7 +623,15 @@
         .replace(/"/g, "&quot;");
     }
 
+    const TTS_CACHE_NAME = "translation-tts-uk-male-v1";
+    const SPEAK_BTN_LABEL = "🔊 Nghe (UK Nam)";
+    const SILENT_WAV = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+
+    const ttsAudio = new Audio();
+    ttsAudio.preload = "auto";
+    const audioUrlCache = new Map();
     let activeSpeakBtn = null;
+    let activeFetchController = null;
     let speechSessionId = 0;
 
     function loadVoices() {
@@ -636,7 +644,7 @@
       window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
     }
 
-    function pickUKVoice() {
+    function pickUKMaleVoice() {
       const voices = loadVoices();
       const ukVoices = voices.filter(v =>
         /^en[-_]GB\b/i.test(v.lang || "") ||
@@ -649,9 +657,10 @@
         let s = 0;
         if (/^en[-_]GB$/i.test(v.lang || "")) s += 10;
         if (/natural|neural|online|premium|enhanced/i.test(name)) s += 50;
-        if (/google uk english/i.test(name)) s += 40;
-        if (/\b(sonia|libby|ryan|serena|daniel|martha|arthur|kate|oliver|stephanie)\b/i.test(name)) s += 30;
-        if (/\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester|superstar|wobble|whisper)\b/i.test(name)) s -= 100;
+        if (/google uk english male/i.test(name)) s += 45;
+        if (/\b(ryan|daniel|arthur|oliver|george|alfie|thomas|malcolm|jamie|male)\b/i.test(name)) s += 40;
+        if (/\b(female|sonia|libby|serena|martha|kate|stephanie|hazel|susan|fiona|amy|emma)\b/i.test(name)) s -= 60;
+        if (/\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester|superstar|wobble|whisper)\b/i.test(name)) s -= 150;
         if (v.localService) s += 5;
         return s;
       };
@@ -676,14 +685,35 @@
       return merged;
     }
 
+    function hashTextKey(str) {
+      let h1 = 0x811c9dc5;
+      let h2 = 5381;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2, 33) ^ c;
+      }
+      return `${(h1 >>> 0).toString(36)}_${(h2 >>> 0).toString(36)}_${str.length}`;
+    }
+
     function resetSpeakBtn(btn) {
       if (!btn) return;
       btn.classList.remove("speaking");
-      btn.textContent = "🔊 Nghe (UK)";
+      btn.textContent = SPEAK_BTN_LABEL;
     }
 
     function stopSpeaking() {
       speechSessionId++;
+      if (activeFetchController) {
+        activeFetchController.abort();
+        activeFetchController = null;
+      }
+      ttsAudio.onended = null;
+      ttsAudio.onerror = null;
+      try {
+        ttsAudio.pause();
+        if (ttsAudio.readyState > 0) ttsAudio.currentTime = 0;
+      } catch { }
       if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
         window.speechSynthesis.cancel();
       }
@@ -691,23 +721,15 @@
       activeSpeakBtn = null;
     }
 
-    function toggleSpeakUK(btn, text) {
+    function speakBrowserFallback(btn, text, sessionId) {
       if (!("speechSynthesis" in window)) {
-        showToast("Trình duyệt không hỗ trợ đọc giọng nói!");
+        resetSpeakBtn(btn);
+        if (activeSpeakBtn === btn) activeSpeakBtn = null;
+        showToast("Không thể phát giọng đọc lúc này.");
         return;
       }
-      const clean = (text || "").trim();
-      if (!clean) return;
-
-      const isSameBtn = activeSpeakBtn === btn;
-      stopSpeaking();
-      if (isSameBtn) return;
-
-      const sessionId = ++speechSessionId;
-      const voice = pickUKVoice();
-      const sentences = splitSentences(clean);
-
-      activeSpeakBtn = btn;
+      const voice = pickUKMaleVoice();
+      const sentences = splitSentences(text);
       btn.classList.add("speaking");
       btn.textContent = "⏹ Dừng";
 
@@ -720,7 +742,7 @@
         u.lang = "en-GB";
         if (voice) u.voice = voice;
         u.rate = 0.98;
-        u.pitch = 1.0;
+        u.pitch = 0.95;
 
         if (idx === sentences.length - 1) {
           u.onend = () => {
@@ -739,6 +761,142 @@
 
         window.speechSynthesis.speak(u);
       });
+    }
+
+    async function playAudioUrl(btn, blobUrl, sessionId) {
+      if (sessionId !== speechSessionId) return;
+      ttsAudio.onended = () => {
+        if (sessionId !== speechSessionId) return;
+        resetSpeakBtn(btn);
+        if (activeSpeakBtn === btn) activeSpeakBtn = null;
+      };
+      ttsAudio.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        resetSpeakBtn(btn);
+        if (activeSpeakBtn === btn) activeSpeakBtn = null;
+        showToast("Không thể phát file âm thanh.");
+      };
+      if (ttsAudio.src === blobUrl) {
+        try { ttsAudio.currentTime = 0; } catch { }
+      } else {
+        ttsAudio.src = blobUrl;
+      }
+      btn.classList.add("speaking");
+      btn.textContent = "⏹ Dừng";
+      await ttsAudio.play();
+    }
+
+    async function fetchOrLoadUKAudio(text, signal) {
+      const memUrl = audioUrlCache.get(text);
+      if (memUrl) return memUrl;
+
+      const cacheReq = new Request(`${location.origin}/_tts_cache/draco/${hashTextKey(text)}`);
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          const cached = await cache.match(cacheReq);
+          if (cached) {
+            const blob = await cached.blob();
+            if (blob.size > 0) {
+              const url = URL.createObjectURL(blob);
+              audioUrlCache.set(text, url);
+              return url;
+            }
+          }
+        } catch { }
+      }
+
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+        signal
+      });
+      if (!res.ok) {
+        throw new Error(`TTS HTTP ${res.status}`);
+      }
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("audio")) {
+        throw new Error("Invalid TTS audio response");
+      }
+
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty TTS audio");
+
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          await cache.put(cacheReq, new Response(blob, {
+            headers: { "Content-Type": "audio/mpeg" }
+          }));
+        } catch { }
+      }
+
+      const url = URL.createObjectURL(blob);
+      audioUrlCache.set(text, url);
+      return url;
+    }
+
+    async function toggleSpeakUK(btn, text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+
+      const isSameBtn = activeSpeakBtn === btn;
+      stopSpeaking();
+      if (isSameBtn) return;
+
+      const sessionId = ++speechSessionId;
+      activeSpeakBtn = btn;
+
+      // Fast path: play synchronously from memory cache (best for iOS Safari)
+      const memUrl = audioUrlCache.get(clean);
+      if (memUrl) {
+        try {
+          await playAudioUrl(btn, memUrl, sessionId);
+        } catch {
+          if (sessionId === speechSessionId) {
+            speakBrowserFallback(btn, clean, sessionId);
+          }
+        }
+        return;
+      }
+
+      // Synchronously unlock HTMLAudioElement inside user gesture for iOS Safari
+      try {
+        ttsAudio.onended = null;
+        ttsAudio.onerror = null;
+        ttsAudio.src = SILENT_WAV;
+        ttsAudio.play().catch(() => { });
+      } catch { }
+
+      btn.classList.add("speaking");
+      btn.textContent = "⏳ Đang tạo giọng...";
+
+      const controller = new AbortController();
+      activeFetchController = controller;
+
+      try {
+        const blobUrl = await fetchOrLoadUKAudio(clean, controller.signal);
+        if (sessionId !== speechSessionId) return;
+        activeFetchController = null;
+        try {
+          await playAudioUrl(btn, blobUrl, sessionId);
+        } catch (playErr) {
+          if (sessionId !== speechSessionId) return;
+          if (playErr?.name === "NotAllowedError") {
+            resetSpeakBtn(btn);
+            if (activeSpeakBtn === btn) activeSpeakBtn = null;
+            showToast("Giọng đọc đã tải xong — bấm nghe lại nhé!");
+          } else {
+            throw playErr;
+          }
+        }
+      } catch (err) {
+        if (err?.name === "AbortError" || sessionId !== speechSessionId) return;
+        activeFetchController = null;
+        showToast("Dùng giọng dự phòng của thiết bị.");
+        speakBrowserFallback(btn, clean, sessionId);
+      }
     }
 
     function extractFixText(rawLine) {
@@ -775,7 +933,7 @@
         if (isFix) {
           const fixText = extractFixText(trimmed);
           if (fixText) {
-            speakBtnHtml = `<div class="fb-fix-actions"><button type="button" class="btn-speak" data-speak="${escapeHtml(fixText)}" title="Nghe đọc đoạn đã sửa (giọng Anh - UK)">🔊 Nghe (UK)</button></div>`;
+            speakBtnHtml = `<div class="fb-fix-actions"><button type="button" class="btn-speak" data-speak="${escapeHtml(fixText)}" title="Nghe đọc đoạn đã sửa (giọng Nam Anh - UK)">${SPEAK_BTN_LABEL}</button></div>`;
           }
         }
         return `<div class="fb-line ${cls}">${html}${speakBtnHtml}</div>`;
