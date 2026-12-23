@@ -288,51 +288,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
       margin-bottom: 14px;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1 1 260px;
-      max-width: 460px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 8px 32px 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9rem;
-      outline: none;
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s;
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-clear-search {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      box-shadow: none;
-      color: var(--muted);
-      padding: 2px 6px;
-      font-size: 0.85rem;
-      display: none;
-    }
-
-    .btn-clear-search.visible {
-      display: inline-flex;
     }
 
     .filter-tabs {
@@ -817,7 +775,6 @@
       }
 
       textarea,
-      .search-input,
       .pin-input {
         font-size: 16px;
       }
@@ -825,10 +782,6 @@
       .filter-bar {
         flex-direction: column;
         align-items: stretch;
-      }
-
-      .search-wrap {
-        max-width: none;
       }
 
       .filter-tabs {
@@ -858,10 +811,6 @@
     </header>
 
     <div class="filter-bar">
-      <div class="search-wrap">
-        <input id="searchInput" class="search-input" type="search" placeholder="🔍 Tìm bài (số bài, tiếng Việt, tiếng Anh, góp ý)..." autocomplete="off" />
-        <button id="btnClearSearch" class="btn-clear-search" type="button" title="Xóa tìm kiếm">✕</button>
-      </div>
       <div class="filter-tabs" role="tablist">
         <button type="button" class="filter-tab active" data-status="all">Tất cả</button>
         <button type="button" class="filter-tab" data-status="ungraded">Chưa chấm</button>
@@ -933,7 +882,6 @@
     let totalItems = 0;
     let sortKey = "num";
     let sortDir = -1;
-    let searchQuery = "";
     let statusFilter = "all";
 
     const saveTimers = new Map();
@@ -1388,7 +1336,6 @@
 
     function isRowCollapsed(item, idx, isLocked) {
       if (!isLocked) return false;
-      if (searchQuery) return false;
       if (expandedRows.has(item.num)) return false;
       if (collapsedRows.has(item.num)) return true;
       return idx >= 2;
@@ -1469,7 +1416,6 @@
         sort: sortKey,
         dir
       });
-      if (searchQuery) params.set("q", searchQuery);
       if (statusFilter !== "all") params.set("status", statusFilter);
 
       const res = await fetch(`/api/items?${params.toString()}`, {
@@ -1557,30 +1503,7 @@
       }
     });
 
-    // Search & Status Filter
-    const searchInput = document.getElementById("searchInput");
-    const btnClearSearch = document.getElementById("btnClearSearch");
-    let searchTimer = null;
-
-    function triggerSearch() {
-      searchQuery = searchInput.value.trim();
-      btnClearSearch.classList.toggle("visible", Boolean(searchQuery));
-      loadItems(1).catch(() => showToast("Lỗi khi tìm kiếm!"));
-    }
-
-    searchInput.addEventListener("input", () => {
-      btnClearSearch.classList.toggle("visible", Boolean(searchInput.value.trim()));
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(triggerSearch, 300);
-    });
-
-    btnClearSearch.addEventListener("click", () => {
-      searchInput.value = "";
-      clearTimeout(searchTimer);
-      triggerSearch();
-      searchInput.focus();
-    });
-
+    // Status Filter
     document.querySelectorAll(".filter-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         const nextStatus = tab.dataset.status || "all";
