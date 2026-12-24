@@ -501,36 +501,124 @@
       text-align: right;
     }
 
-    .pin-modal {
-      max-width: 380px;
+    .auth-screen {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
 
-    .pin-form {
+    .auth-screen.open {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
     }
 
-    .pin-input {
+    .auth-card {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 16px;
-      outline: none;
-    }
-
-    .pin-input:focus {
-      border-color: var(--primary);
+      max-width: 400px;
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+      text-align: center;
     }
 
-    .pin-error {
+    .auth-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+    }
+
+    .auth-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .btn-google {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.15s ease;
+    }
+
+    .btn-google:hover {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .auth-alert {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.28);
       color: #dc2626;
       font-size: 0.85rem;
-      min-height: 18px;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    [data-theme="dark"] .auth-alert {
+      color: #f87171;
+    }
+
+    .auth-alert.visible {
+      display: block;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .user-email {
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .btn-logout {
+      padding: 6px 10px;
+      font-size: 0.82rem;
     }
 
     .empty-state {
@@ -774,8 +862,7 @@
         padding-top: 10px;
       }
 
-      textarea,
-      .pin-input {
+      textarea {
         font-size: 16px;
       }
 
@@ -797,16 +884,39 @@
 </head>
 
 <body>
-  <div class="container">
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <h1>Luyện Dịch Việt – Anh</h1>
+      <p>Đăng nhập bằng tài khoản Google được cấp quyền để xem bài tập và tiến trình riêng của bạn.</p>
+      <a class="btn-google" href="/api/auth/google/login">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Đăng nhập bằng Google</span>
+      </a>
+      <div class="auth-alert" id="authAlert"></div>
+    </div>
+  </div>
+
+  <div class="container" id="appView" style="display:none;">
     <header>
       <div class="title-group">
         <h1>Luyện Dịch Việt – Anh</h1>
         <p>Nhập bản dịch vào cột <strong>Bản dịch của bạn</strong> — tự động lưu lên Cloudflare D1.</p>
       </div>
       <div class="toolbar">
+        <span class="user-pill" id="userPill" style="display:none;">
+          <img class="user-avatar" id="userAvatar" alt="" style="display:none;" referrerpolicy="no-referrer" />
+          <span class="user-avatar" id="userInitial" style="display:none;"></span>
+          <span class="user-email" id="userEmail"></span>
+        </span>
         <button id="btnRefresh" class="primary" title="Cập nhật lại nội dung mới nhất">🔄 Làm mới</button>
         <button id="btnProgress">📊 Tiến Trình</button>
         <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
+        <button id="btnLogout" class="btn-logout" title="Đăng xuất">Đăng xuất</button>
       </div>
     </header>
 
@@ -853,22 +963,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="pinModal">
-    <div class="modal pin-modal">
-      <div class="modal-header">
-        <h2>🔒 Nhập mã PIN</h2>
-      </div>
-      <div class="modal-body">
-        <form id="pinForm" class="pin-form">
-          <p style="margin:0;color:var(--muted);font-size:0.88rem;">Ứng dụng đang được bảo vệ bằng mã PIN. Nhập 1 lần duy nhất để lưu trên trình duyệt này.</p>
-          <input id="pinInput" class="pin-input" type="password" placeholder="Nhập mã PIN..." autocomplete="current-password" required />
-          <div id="pinError" class="pin-error"></div>
-          <button type="submit" id="btnPinSubmit" class="primary" style="justify-content:center;">Mở khóa</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <script>
     const THEME_KEY = "translation_app_theme";
     const TTS_SPEED_KEY = "translation_tts_speed";
@@ -909,45 +1003,74 @@
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    // --- PIN Auth Modal ---
-    const pinModal = document.getElementById("pinModal");
-    const pinInput = document.getElementById("pinInput");
-    const pinError = document.getElementById("pinError");
+    // --- Google OAuth Auth UI ---
+    const authScreen = document.getElementById("authScreen");
+    const authAlert = document.getElementById("authAlert");
+    const appView = document.getElementById("appView");
+    let currentUser = null;
 
-    function openPinModal() {
-      pinError.textContent = "";
-      pinModal.classList.add("open");
-      setTimeout(() => pinInput.focus(), 50);
+    function showAuthScreen(message = "") {
+      currentUser = null;
+      appView.style.display = "none";
+      authScreen.classList.add("open");
+      if (message) {
+        authAlert.textContent = message;
+        authAlert.classList.add("visible");
+      } else {
+        authAlert.textContent = "";
+        authAlert.classList.remove("visible");
+      }
     }
 
-    document.getElementById("pinForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pin = pinInput.value.trim();
-      if (!pin) return;
-      const btn = document.getElementById("btnPinSubmit");
-      btn.disabled = true;
-      pinError.textContent = "";
-      try {
-        const res = await fetch("/api/auth/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          pinError.textContent = data.error || "Mã PIN không đúng!";
-          pinInput.select();
-          return;
+    function showAppView(user) {
+      currentUser = user;
+      authScreen.classList.remove("open");
+      appView.style.display = "block";
+      const pill = document.getElementById("userPill");
+      const avatar = document.getElementById("userAvatar");
+      const initial = document.getElementById("userInitial");
+      const emailEl = document.getElementById("userEmail");
+      if (user && pill) {
+        pill.style.display = "inline-flex";
+        emailEl.textContent = user.email;
+        emailEl.title = user.email;
+        if (user.picture) {
+          avatar.src = user.picture;
+          avatar.style.display = "inline-block";
+          initial.style.display = "none";
+        } else {
+          initial.textContent = (user.name || user.email || "?").charAt(0).toUpperCase();
+          initial.style.display = "inline-flex";
+          avatar.style.display = "none";
         }
-        pinInput.value = "";
-        pinModal.classList.remove("open");
-        showToast("Đã mở khóa!");
-        await loadItems(currentPage);
-      } catch {
-        pinError.textContent = "Lỗi kết nối mạng!";
-      } finally {
-        btn.disabled = false;
       }
+    }
+
+    function getAuthErrorMessage() {
+      const params = new URLSearchParams(location.search);
+      const err = params.get("auth_error");
+      if (!err) return "";
+      const email = params.get("email") || "";
+      history.replaceState({}, "", location.pathname);
+      if (err === "unauthorized") {
+        return email
+          ? `Tài khoản ${email} chưa được cấp quyền truy cập ứng dụng này.`
+          : "Tài khoản Google này chưa được cấp quyền truy cập.";
+      }
+      if (err === "not_configured") {
+        return "Chưa cấu hình GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET trên Cloudflare Worker.";
+      }
+      if (err === "cancelled") return "Bạn đã hủy đăng nhập Google.";
+      return "Đăng nhập Google không thành công, vui lòng thử lại.";
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await flushPendingSaves();
+      stopSpeaking();
+      await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
+      ITEMS = [];
+      showAuthScreen();
+      showToast("Đã đăng xuất!");
     });
 
     // --- Upgraded UK TTS Player (Streaming + Speed + Loop + Progress) ---
@@ -1281,7 +1404,7 @@
         keepalive
       }).then(async (res) => {
         if (res.status === 401) {
-          openPinModal();
+          showAuthScreen("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
           throw new Error("Cần nhập mã PIN");
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1422,7 +1545,7 @@
         cache: "no-store"
       });
       if (res.status === 401) {
-        openPinModal();
+        showAuthScreen("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
         return;
       }
       if (!res.ok) throw new Error("Không tải được dữ liệu!");
@@ -1622,7 +1745,7 @@
         const res = await fetch("/api/notes", { cache: "no-store" });
         if (res.status === 401) {
           progressModal.classList.remove("open");
-          openPinModal();
+          showAuthScreen("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
           return;
         }
         const data = await res.json();
@@ -1640,7 +1763,29 @@
       if (e.target === progressModal) progressModal.classList.remove("open");
     });
 
-    loadItems();
+    async function initAuth() {
+      const errMsg = getAuthErrorMessage();
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          showAppView(data.user);
+          await loadItems(1);
+          return;
+        }
+        if (errMsg) {
+          showAuthScreen(errMsg);
+        } else if (!data.googleConfigured) {
+          showAuthScreen("Chưa cấu hình Google OAuth (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET) trên Cloudflare Worker.");
+        } else {
+          showAuthScreen();
+        }
+      } catch {
+        showAuthScreen(errMsg || "Không thể kết nối máy chủ. Vui lòng thử tải lại trang.");
+      }
+    }
+
+    initAuth();
   </script>
 </body>
 

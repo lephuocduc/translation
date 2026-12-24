@@ -156,10 +156,16 @@ function json(data, status = 200) {
   });
 }
 
-async function computePinToken(pin) {
-  const data = new TextEncoder().encode(`translation-app-pin:${pin}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+const DEFAULT_ALLOWED_EMAILS = [
+  "leducst1@gmail.com",
+  "suongtranst1@gmail.com"
+];
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+function getAllowedEmails(env) {
+  const raw = (env.ALLOWED_EMAILS || "").trim();
+  const list = raw ? raw.split(",") : DEFAULT_ALLOWED_EMAILS;
+  return new Set(list.map(e => e.trim().toLowerCase()).filter(Boolean));
 }
 
 function getCookie(request, name) {
@@ -173,57 +179,229 @@ function getCookie(request, name) {
   return "";
 }
 
-async function isAuthorized(request, env) {
-  const pin = (env.APP_PIN || "").trim();
-  if (!pin) return true;
-  const headerPin = (request.headers.get("x-app-pin") || "").trim();
-  if (headerPin && headerPin === pin) return true;
-  const cookieToken = getCookie(request, "app_auth");
-  if (!cookieToken) return false;
-  const expected = await computePinToken(pin);
-  return cookieToken === expected;
+function toBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(str) {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function getSessionSecret(env) {
+  return (env.SESSION_SECRET || env.GOOGLE_CLIENT_SECRET || "").trim();
+}
+
+async function importHmacKey(secret) {
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(`translation-app-session:${secret}`),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+}
+
+async function signSession(payload, secret) {
+  const body = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await importHmacKey(secret);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  return `${body}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+async function verifySession(token, secret) {
+  if (!token || !secret) return null;
+  const dot = token.indexOf(".");
+  if (dot === -1) return null;
+  const body = token.slice(0, dot);
+  const sigStr = token.slice(dot + 1);
+  if (!body || !sigStr) return null;
+  try {
+    const key = await importHmacKey(secret);
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      fromBase64Url(sigStr),
+      new TextEncoder().encode(body)
+    );
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(body)));
+    if (!payload?.email || !payload?.exp || payload.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function getCurrentUser(request, env) {
+  const secret = getSessionSecret(env);
+  if (!secret) return null;
+  const token = getCookie(request, "session");
+  if (!token) return null;
+  const payload = await verifySession(token, secret);
+  if (!payload) return null;
+  const allowed = getAllowedEmails(env);
+  const email = String(payload.email || "").trim().toLowerCase();
+  if (!allowed.has(email)) return null;
+  return {
+    email,
+    name: payload.name || email.split("@")[0],
+    picture: payload.picture || ""
+  };
+}
+
+function redirectWithCookies(location, cookies = []) {
+  const headers = new Headers({ Location: location });
+  for (const c of cookies) {
+    headers.append("Set-Cookie", c);
+  }
+  return new Response(null, { status: 302, headers });
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
+    const isHttps = url.protocol === "https:";
+    const secureAttr = isHttps ? "; Secure" : "";
+    const googleConfigured = Boolean((env.GOOGLE_CLIENT_ID || "").trim() && (env.GOOGLE_CLIENT_SECRET || "").trim());
 
     try {
-      // GET /api/auth/status
-      if (request.method === "GET" && pathname === "/api/auth/status") {
-        const required = Boolean((env.APP_PIN || "").trim());
-        const authorized = await isAuthorized(request, env);
-        return json({ required, authorized });
+      // GET /api/auth/me
+      if (request.method === "GET" && pathname === "/api/auth/me") {
+        const user = await getCurrentUser(request, env);
+        return json({
+          authenticated: Boolean(user),
+          user,
+          googleConfigured
+        });
       }
 
-      // POST /api/auth/verify
-      if (request.method === "POST" && pathname === "/api/auth/verify") {
-        const expectedPin = (env.APP_PIN || "").trim();
-        if (!expectedPin) {
-          return json({ ok: true });
+      // GET /api/auth/google/login
+      if (request.method === "GET" && pathname === "/api/auth/google/login") {
+        if (!googleConfigured) {
+          return redirectWithCookies(`${url.origin}/?auth_error=not_configured`);
         }
-        const body = await request.json().catch(() => ({}));
-        const submittedPin = typeof body.pin === "string" ? body.pin.trim() : "";
-        if (!submittedPin || submittedPin !== expectedPin) {
-          return json({ ok: false, error: "Mã PIN không đúng!" }, 401);
+        const state = crypto.randomUUID();
+        const redirectUri = `${url.origin}/api/auth/google/callback`;
+        const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+        authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID.trim());
+        authUrl.searchParams.set("redirect_uri", redirectUri);
+        authUrl.searchParams.set("response_type", "code");
+        authUrl.searchParams.set("scope", "openid email profile");
+        authUrl.searchParams.set("state", state);
+        authUrl.searchParams.set("prompt", "select_account");
+
+        return redirectWithCookies(authUrl.toString(), [
+          `oauth_state=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600${secureAttr}`
+        ]);
+      }
+
+      // GET /api/auth/google/callback
+      if (request.method === "GET" && pathname === "/api/auth/google/callback") {
+        const clearStateCookie = `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureAttr}`;
+        if (!googleConfigured) {
+          return redirectWithCookies(`${url.origin}/?auth_error=not_configured`, [clearStateCookie]);
         }
-        const token = await computePinToken(expectedPin);
-        const secureAttr = url.protocol === "https:" ? "; Secure" : "";
+
+        const oauthError = url.searchParams.get("error");
+        if (oauthError) {
+          return redirectWithCookies(`${url.origin}/?auth_error=cancelled`, [clearStateCookie]);
+        }
+
+        const code = url.searchParams.get("code") || "";
+        const state = url.searchParams.get("state") || "";
+        const savedState = getCookie(request, "oauth_state");
+
+        if (!code || !state || !savedState || state !== savedState) {
+          return redirectWithCookies(`${url.origin}/?auth_error=invalid_state`, [clearStateCookie]);
+        }
+
+        const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            code,
+            client_id: env.GOOGLE_CLIENT_ID.trim(),
+            client_secret: env.GOOGLE_CLIENT_SECRET.trim(),
+            redirect_uri: `${url.origin}/api/auth/google/callback`,
+            grant_type: "authorization_code"
+          })
+        });
+
+        if (!tokenRes.ok) {
+          return redirectWithCookies(`${url.origin}/?auth_error=token_failed`, [clearStateCookie]);
+        }
+        const tokenData = await tokenRes.json().catch(() => ({}));
+        if (!tokenData.access_token) {
+          return redirectWithCookies(`${url.origin}/?auth_error=token_failed`, [clearStateCookie]);
+        }
+
+        const userRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        if (!userRes.ok) {
+          return redirectWithCookies(`${url.origin}/?auth_error=profile_failed`, [clearStateCookie]);
+        }
+        const profile = await userRes.json().catch(() => ({}));
+        const email = String(profile.email || "").trim().toLowerCase();
+
+        if (!email || profile.email_verified === false) {
+          return redirectWithCookies(`${url.origin}/?auth_error=unverified`, [clearStateCookie]);
+        }
+
+        const allowed = getAllowedEmails(env);
+        if (!allowed.has(email)) {
+          return redirectWithCookies(
+            `${url.origin}/?auth_error=unauthorized&email=${encodeURIComponent(email)}`,
+            [clearStateCookie]
+          );
+        }
+
+        const sessionToken = await signSession(
+          {
+            email,
+            name: String(profile.name || email.split("@")[0]),
+            picture: String(profile.picture || ""),
+            exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS
+          },
+          getSessionSecret(env)
+        );
+
+        return redirectWithCookies(`${url.origin}/`, [
+          clearStateCookie,
+          `session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}${secureAttr}`
+        ]);
+      }
+
+      // POST /api/auth/logout
+      if (request.method === "POST" && pathname === "/api/auth/logout") {
         return new Response(JSON.stringify({ ok: true }), {
           status: 200,
           headers: {
             "Content-Type": "application/json; charset=utf-8",
-            "Set-Cookie": `app_auth=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secureAttr}`
+            "Set-Cookie": `session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureAttr}`
           }
         });
       }
 
-      // Protect all other /api/* endpoints when APP_PIN secret is configured
+      // Require authenticated Google user for all other /api/* routes
+      let currentUser = null;
       if (pathname.startsWith("/api/")) {
-        const ok = await isAuthorized(request, env);
-        if (!ok) {
-          return json({ ok: false, error: "Vui lòng nhập mã PIN để tiếp tục.", authRequired: true }, 401);
+        currentUser = await getCurrentUser(request, env);
+        if (!currentUser) {
+          return json({ ok: false, error: "Vui lòng đăng nhập bằng Google để tiếp tục.", authRequired: true }, 401);
         }
       }
 
@@ -240,8 +418,8 @@ export default {
         const q = (url.searchParams.get("q") || "").trim();
         const status = url.searchParams.get("status") || "all";
 
-        const whereParts = [];
-        const filterParams = [];
+        const whereParts = ["user_email = ?"];
+        const filterParams = [currentUser.email];
 
         if (status === "ungraded") {
           whereParts.push("TRIM(feedback) = ''");
@@ -260,7 +438,7 @@ export default {
           }
         }
 
-        const whereSql = whereParts.length ? `WHERE ${whereParts.join(" AND ")}` : "";
+        const whereSql = `WHERE ${whereParts.join(" AND ")}`;
 
         const [itemsRes, statsRes] = await env.DB.batch([
           env.DB.prepare(
@@ -292,29 +470,33 @@ export default {
 
         // Only allow editing if feedback is empty (locked once graded)
         const res = await env.DB.prepare(
-          "UPDATE items SET en = ?, updated_at = CURRENT_TIMESTAMP WHERE num = ? AND TRIM(feedback) = ''"
-        ).bind(en, num).run();
+          "UPDATE items SET en = ?, updated_at = CURRENT_TIMESTAMP WHERE user_email = ? AND num = ? AND TRIM(feedback) = ''"
+        ).bind(en, currentUser.email, num).run();
 
         return json({ ok: true, changes: res.meta?.changes ?? 0 });
       }
 
       // GET /api/notes
       if (request.method === "GET" && pathname === "/api/notes") {
-        const row = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        const row = await env.DB.prepare(
+          "SELECT content FROM notes WHERE user_email = ?"
+        ).bind(currentUser.email).first();
         return json({ content: row?.content || "" });
       }
 
-      // POST /api/grade — Grade only translated & ungraded items
+      // POST /api/grade — Grade only translated & ungraded items for current user
       if (request.method === "POST" && pathname === "/api/grade") {
         const { results: ungraded } = await env.DB.prepare(
-          "SELECT num, vi, en FROM items WHERE TRIM(en) != '' AND TRIM(feedback) = '' ORDER BY num ASC"
-        ).all();
+          "SELECT num, vi, en FROM items WHERE user_email = ? AND TRIM(en) != '' AND TRIM(feedback) = '' ORDER BY num ASC"
+        ).bind(currentUser.email).all();
 
         if (!ungraded.length) {
           return json({ ok: true, graded: 0, message: "Không có câu nào chưa chấm." });
         }
 
-        const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        const noteRow = await env.DB.prepare(
+          "SELECT content FROM notes WHERE user_email = ?"
+        ).bind(currentUser.email).first();
         const currentNotes = noteRow?.content || "";
 
         const prompt = `Bạn là giáo viên tiếng Anh thân thiện, chấm bài dịch Việt -> Anh cho học viên Việt Nam.
@@ -333,7 +515,7 @@ Hãy chấm CHỈ các câu sau đây (GIỮ NGUYÊN số "num" gốc, KHÔNG đ
 ${JSON.stringify(ungraded, null, 2)}
 
 Quy tắc định dạng:
-- Trong "feedback": dùng <br> để xuống dòng (tối đa 3–4 gạch đầu dòng):
+- Trong "feedback": dùng <br> để xuống dòng (mỗi ý 1 dòng riêng, KHÔNG gộp nhiều ý bằng dấu chấm phẩy):
   1) Nếu có điểm làm tốt, khen cụ thể (ví dụ: "- Rất tốt khi bạn dùng đúng..." hoặc "- Dùng ... rất chuẩn!", tuyệt đối KHÔNG viết cụt lủn "- Rất tốt...").
   2) Chỉ ra các lỗi thật sự có trong bản dịch của học viên bằng \`code\` (không bịa lỗi).
   3) Dòng cuối cùng là "- **Sửa:** *câu sửa tự nhiên*".
@@ -342,7 +524,7 @@ Quy tắc định dạng:
   ## 2. Kỹ năng đã thành thạo (Đã vững)
   ## 3. Điểm yếu cần khắc phục (Ưu tiên luyện — ghi kèm ví dụ lỗi cụ thể)
   ## 4. Cụm từ & Collocation đáng nhớ đã học
-  ## 5. Lộ trình cho 5 câu tiếp theo.`;
+  ## 5. Lộ trình cho bài tiếp theo.`;
 
         const gradeSchema = {
           type: "object",
@@ -387,8 +569,8 @@ Quy tắc định dạng:
             matchedCount++;
             stmts.push(
               env.DB.prepare(
-                "UPDATE items SET feedback = ?, updated_at = CURRENT_TIMESTAMP WHERE num = ? AND TRIM(feedback) = ''"
-              ).bind(fb, num)
+                "UPDATE items SET feedback = ?, updated_at = CURRENT_TIMESTAMP WHERE user_email = ? AND num = ? AND TRIM(feedback) = ''"
+              ).bind(fb, currentUser.email, num)
             );
           }
         });
@@ -403,8 +585,8 @@ Quy tắc định dạng:
         if (typeof aiResult.updated_notes === "string" && aiResult.updated_notes.trim()) {
           stmts.push(
             env.DB.prepare(
-              "INSERT INTO notes (id, content, updated_at) VALUES (1, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET content = excluded.content, updated_at = CURRENT_TIMESTAMP"
-            ).bind(aiResult.updated_notes)
+              "INSERT INTO notes (user_email, content, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(user_email) DO UPDATE SET content = excluded.content, updated_at = CURRENT_TIMESTAMP"
+            ).bind(currentUser.email, aiResult.updated_notes)
           );
         }
 
@@ -415,11 +597,11 @@ Quy tắc định dạng:
         return json({ ok: true, graded: matchedCount });
       }
 
-      // POST /api/generate — Generate 5 new tailored sentences
+      // POST /api/generate — Generate 5 new tailored sentences for current user
       if (request.method === "POST" && pathname === "/api/generate") {
         const unfinished = await env.DB.prepare(
-          "SELECT COUNT(*) AS cnt FROM items WHERE TRIM(en) = '' OR TRIM(feedback) = ''"
-        ).first();
+          "SELECT COUNT(*) AS cnt FROM items WHERE user_email = ? AND (TRIM(en) = '' OR TRIM(feedback) = '')"
+        ).bind(currentUser.email).first();
 
         if ((unfinished?.cnt || 0) > 0) {
           return json({
@@ -428,11 +610,13 @@ Quy tắc định dạng:
           }, 400);
         }
 
-        const noteRow = await env.DB.prepare("SELECT content FROM notes WHERE id = 1").first();
+        const noteRow = await env.DB.prepare(
+          "SELECT content FROM notes WHERE user_email = ?"
+        ).bind(currentUser.email).first();
         const currentNotes = noteRow?.content || "";
         const { results: recent } = await env.DB.prepare(
-          "SELECT num, vi FROM items ORDER BY num DESC LIMIT 15"
-        ).all();
+          "SELECT num, vi FROM items WHERE user_email = ? ORDER BY num DESC LIMIT 15"
+        ).bind(currentUser.email).all();
         const maxNum = recent.length ? recent[0].num : 0;
 
         const prompt = `Bạn là giáo viên tiếng Anh ra bài tập dịch Việt -> Anh.
@@ -444,7 +628,7 @@ ${currentNotes}
 Các câu gần đây (tránh trùng lặp):
 ${recent.map(r => `${r.num}. ${r.vi}`).join("\n")}
 
-Hãy tạo đúng 5 câu tiếng Việt mới (trình độ A2+ đến B1, ngắn gọn, thực tế, tập trung vào các điểm yếu cần khắc phục trong ghi chú).
+Hãy tạo đúng 5 câu tiếng Việt mới (ngắn gọn, tự nhiên, thực tế, tập trung vào các điểm yếu cần khắc phục trong ghi chú).
 Trả về JSON đúng cấu trúc:
 {
   "sentences": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"]
@@ -471,8 +655,8 @@ Trả về JSON đúng cấu trúc:
           .filter(Boolean);
 
         const stmts = sentences.map((vi, idx) =>
-          env.DB.prepare("INSERT INTO items (num, vi, en, feedback) VALUES (?, ?, '', '')")
-            .bind(maxNum + idx + 1, vi)
+          env.DB.prepare("INSERT INTO items (user_email, num, vi, en, feedback) VALUES (?, ?, ?, '', '')")
+            .bind(currentUser.email, maxNum + idx + 1, vi)
         );
 
         if (stmts.length) {
