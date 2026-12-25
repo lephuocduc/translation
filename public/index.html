@@ -1316,6 +1316,12 @@
         .replace(/^-\s*/, "")
         .replace(/^\*\*(?:Sửa|Nâng cao)[^*]*\*\*\s*:?\s*/i, "")
         .replace(/[*`]/g, "")
+        .split(/\n+/)
+        .map(line => line.trim().replace(/^[-•]\s+/, ""))
+        .filter(Boolean)
+        .map(line => /[.!?:;]$/.test(line) ? line : `${line}.`)
+        .join(" ")
+        .replace(/\s+/g, " ")
         .trim();
     }
 
@@ -1339,6 +1345,7 @@
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
         html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        html = html.replace(/\n/g, "<br>");
 
         let speakBtnHtml = "";
         if (isFix) {

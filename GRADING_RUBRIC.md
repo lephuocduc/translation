@@ -672,9 +672,9 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
   - Dấu gạch chéo liệt kê/lựa chọn: `S3/R2` → viết **`S3 or R2`**; `upgrade/expansion` → chọn **1 từ tự nhiên nhất** (`upgrade`); `he/she` → chọn 1 ngôi cụ thể.
   - Ghi chú tiếng Việt hoặc giải thích trong ngoặc đơn `(nghĩa là...)`.
   - Ký hiệu mũi tên `→`, `=>`, dấu gạch ngang đôi `--`, dấu hoa thị liệt kê rời rạc.
-- **KHUYẾN KHÍCH:**
+- **KHUYẾN KHÍCH & BẮT BUỘC VỀ BỐ CỤC:**
+  - **Giữ nguyên bố cục xuống dòng giống hệt đề tiếng Việt:** Nếu đề tiếng Việt có xuống dòng, gạch đầu dòng (`- Hôm qua:`, `- Hôm nay:`, `- Đang vướng:`), bước đánh số (`1. / 2. / 3.`), lời chào Email hay hội thoại nhiều lượt, thì trong dòng `- **Sửa:**` **BẮT BUỘC dùng ký tự `\n` để xuống dòng tương ứng** (KHÔNG dùng `<br>` bên trong khối `**Sửa:**` vì `<br>` dùng để tách các dòng góp ý khác nhau). Hàm `renderMiniMarkdown` sẽ hiển thị xuống dòng chuẩn và `extractFixText` sẽ tự gom mượt thành 1 nút 🔊 đọc liền mạch.
   - Dùng dấu chấm `.`, phẩy `,`, hai chấm `:`, hỏi chấm `?` rõ ràng để giọng Daniel UK ngắt nghỉ tự nhiên.
-  - Với bài nhiều đoạn (Email/Mini-RFC/Runbook), ngăn cách bằng dấu chấm và khoảng trắng tự nhiên (vì 1 dòng `<br>` duy nhất chứa toàn bộ đoạn `**Sửa:**` để 1 nút 🔊 đọc liền mạch từ đầu tới cuối).
   - Các viết tắt IT chuẩn (`API`, `SQL`, `CPU`, `S3`, `R2`, `v2.4`, `500 errors`) giữ nguyên vì ElevenLabs đọc rất chuẩn.
 
 ### F. Quy trình 10 bước bắt buộc cho MỖI phiên Chấm bài & Ra đề mới (SOP)
