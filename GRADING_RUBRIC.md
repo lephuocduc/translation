@@ -607,8 +607,13 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
   - `RAMP_UP` (#1 / #2): **80% ôn / 20% mới** → **75% ôn / 25% mới**.
   - `EASE_OFF`: **85% ôn chắc nền / 15% mới**.
 - **Quy tắc tăng 1 trục mỗi bài (One-Axis Rule):** Giữa 2 bài liên tiếp, chỉ được tăng **tối đa 1 trục**: Độ dài, HOẶC Format mới, HOẶC 1 cấu trúc ngữ pháp mới — tuyệt đối không tăng dồn 2–3 trục cùng lúc.
-- **Gài Active Recall có chủ đích:** Mỗi bài mới gài **1–2 lỗi 🔴** (nếu có) + **1–2 lỗi 🟡** + **2–3 collocation cũ** đã học để biến trí nhớ ngắn hạn thành phản xạ.
-- **Đề tiếng Việt tự nhiên 100%:** Viết như người Việt nhắn tin hoặc trao đổi công việc thật, tuyệt đối không viết tiếng Việt gượng kiểu dịch ngược từ tiếng Anh.
+- **Quy tắc 1 Tình huống – 1 Mạch chuyện (Single-Context Cohesion Rule):**
+  - Mọi đề bài (đặc biệt ở bậc `A1–A2` chỉ dài 2–4 câu) **bắt buộc xoay quanh ĐÚNG 1 tình huống cụ thể, liền mạch từ câu đầu đến câu cuối** — câu sau phải nối tiếp tự nhiên với câu trước như một tin nhắn, đoạn hội thoại hay mẩu chuyện đời thật.
+  - **CẤM tuyệt đối** ghép 3 câu rời rạc không liên quan nhau (VD: câu 1 nói thói quen sáng, câu 2 nhảy sang đi xem phim thứ Bảy, câu 3 nhảy sang ăn tối Chủ nhật) chỉ để cố nhồi cho đủ checklist từ vựng/lỗi cũ.
+- **Mật độ gài Active Recall vừa sức (không nhồi nhét):**
+  - **Bậc `A1 – A1+` (2–3 câu):** chỉ gài **tối đa 1–2 mục tiêu ôn tập** lồng tự nhiên vào đúng 1 mạch chuyện (ưu tiên 1 🔴 + 1 🟡); để các mục tiêu còn lại sang bài kế tiếp.
+  - **Bậc `A2 – C2` (≥ 4 câu):** gài **tối đa 2–3 mục tiêu ôn tập** (1–2 🔴 + 1–2 🟡) gắn chặt vào cùng 1 bối cảnh.
+- **Đề tiếng Việt tự nhiên 100%:** Viết như người Việt nhắn tin hoặc trao đổi công việc thật, đọc trơn tru không bị gượng hay lắp ghép.
 
 ### B. Từ điển chống Văn phong Hàn lâm (`❌ CẤM` → `✅ TỰ NHIÊN`)
 Bản sửa (`**Sửa:**`) và đề bài bắt buộc dùng tiếng Anh tự nhiên kiểu giao tiếp thật (Anh – Anh / Quốc tế), **KHÔNG** dùng văn phong bài luận IELTS/hàn lâm:
