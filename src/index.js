@@ -718,10 +718,13 @@ Trả về JSON đúng cấu trúc:
         return audioRes;
       }
 
-      // Serve static assets (public/index.html) with no-cache so updates show immediately
+      // Serve static assets with no-cache for HTML, SW, and PWA manifest so updates apply immediately
       const assetRes = await env.ASSETS.fetch(request);
       const headers = new Headers(assetRes.headers);
-      if ((headers.get("content-type") || "").includes("text/html")) {
+      if (pathname === "/manifest.webmanifest") {
+        headers.set("content-type", "application/manifest+json; charset=utf-8");
+        headers.set("cache-control", "no-cache, no-store, must-revalidate");
+      } else if (pathname === "/sw.js" || (headers.get("content-type") || "").includes("text/html")) {
         headers.set("cache-control", "no-cache, no-store, must-revalidate");
       }
       return new Response(assetRes.body, {

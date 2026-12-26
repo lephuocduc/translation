@@ -3,8 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Luyện Dịch Việt – Anh</title>
+  <meta name="description" content="Ứng dụng luyện dịch Việt – Anh cá nhân hoá kèm chấm điểm định lượng & giọng đọc UK Nam" />
+  <meta name="theme-color" content="#f5f7fb" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Luyện Dịch" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <style>
     :root {
       --bg: #f5f7fb;
@@ -46,7 +55,7 @@
     .container {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 24px 20px 56px;
+      padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
 
     header {
@@ -913,6 +922,7 @@
           <span class="user-avatar" id="userInitial" style="display:none;"></span>
           <span class="user-email" id="userEmail"></span>
         </span>
+        <button id="btnInstallPwa" style="display:none;" title="Cài thành ứng dụng trên màn hình chính">📲 Cài app</button>
         <button id="btnRefresh" class="primary" title="Cập nhật lại nội dung mới nhất">🔄 Làm mới</button>
         <button id="btnProgress">📊 Tiến Trình</button>
         <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
@@ -1693,6 +1703,8 @@
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0f172a" : "#f5f7fb");
       localStorage.setItem(THEME_KEY, theme);
     }
 
@@ -1790,6 +1802,42 @@
       } catch {
         showAuthScreen(errMsg || "Không thể kết nối máy chủ. Vui lòng thử tải lại trang.");
       }
+    }
+
+    let deferredInstallPrompt = null;
+    const btnInstallPwa = document.getElementById("btnInstallPwa");
+    const isStandalonePwa = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalonePwa && btnInstallPwa) {
+        btnInstallPwa.style.display = "inline-flex";
+      }
+    });
+
+    if (btnInstallPwa) {
+      btnInstallPwa.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        if (choice?.outcome === "accepted") {
+          btnInstallPwa.style.display = "none";
+          showToast("Đã cài ứng dụng lên màn hình chính!");
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (btnInstallPwa) btnInstallPwa.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+      });
     }
 
     initAuth();
