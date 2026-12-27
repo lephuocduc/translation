@@ -625,9 +625,26 @@
       font-size: 0.8rem;
     }
 
+    .account-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
     .btn-logout {
-      padding: 6px 10px;
+      padding: 6px 12px;
       font-size: 0.82rem;
+      color: var(--muted);
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    .btn-logout:hover {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.45);
     }
 
     .empty-state {
@@ -926,7 +943,6 @@
         <button id="btnRefresh" class="primary" title="Cập nhật lại nội dung mới nhất">🔄 Làm mới</button>
         <button id="btnProgress">📊 Tiến Trình</button>
         <button id="btnTheme" title="Đổi giao diện Sáng / Tối">🌙</button>
-        <button id="btnLogout" class="btn-logout" title="Đăng xuất">Đăng xuất</button>
       </div>
     </header>
 
@@ -959,6 +975,10 @@
         <button id="btnNext">Sau →</button>
       </div>
     </div>
+
+    <footer class="account-footer">
+      <button id="btnLogout" class="btn-logout" title="Đăng xuất tài khoản">Đăng xuất</button>
+    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1075,6 +1095,11 @@
     }
 
     document.getElementById("btnLogout").addEventListener("click", async () => {
+      const email = document.getElementById("userEmail")?.textContent?.trim();
+      const msg = email
+        ? `Bạn có chắc muốn đăng xuất khỏi tài khoản ${email} không?`
+        : "Bạn có chắc muốn đăng xuất không?";
+      if (!window.confirm(msg)) return;
       await flushPendingSaves();
       stopSpeaking();
       await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
