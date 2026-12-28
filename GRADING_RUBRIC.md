@@ -10,7 +10,7 @@
 2. [Máy trạng thái Thăng hạng, Khóa bậc, Giảm tải & Chuyển tiếp mượt](#2-máy-trạng-thái-thăng-hạng-khóa-bậc-giảm-tải--chuyển-tiếp-mượt)
 3. [Vòng đời Điểm yếu & Nhắc lại ngắt quãng (Weakness Lifecycle)](#3-vòng-đời-điểm-yếu--nhắc-lại-ngắt-quãng-weakness-lifecycle)
 4. [Danh mục 36 bẫy dịch Việt → Anh kinh điển (Interference Catalog)](#4-danh-mục-36-bẫy-dịch-việt--anh-kinh-điển-interference-catalog)
-5. [Bảng tra cứu nhanh 10 bậc (`A1 → C2`)](#5-bảng-tra-cứu-nhanh-10-bậc-a1--c2)
+5. [Bảng tra cứu nhanh & Lộ trình Từ vựng bắt buộc 10 bậc (`A1 → C2`)](#5-bảng-tra-cứu-nhanh--lộ-trình-từ-vựng-bắt-buộc-10-bậc-a1--c2)
 6. [Ma trận giáo trình chuyên sâu đầy đủ 10 bậc (`A1 → C2`)](#6-ma-trận-giáo-trình-chuyên-sâu-đầy-đủ-10-bậc-a1--c2)
 7. [5 Ví dụ tính điểm mẫu từng bước cho mọi trạng thái (Full Audit Trails)](#7-5-ví-dụ-tính-điểm-mẫu-từng-bước-cho-mọi-trạng-thái-full-audit-trails)
 8. [Quy chuẩn Thiết kế Đề bài, Văn phong Tự nhiên, UI, TTS & Quy trình Vận hành D1](#8-quy-chuẩn-thiết-kế-đề-bài-văn-phong-tự-nhiên-ui-tts--quy-trình-vận-hành-d1)
@@ -150,7 +150,7 @@ Mỗi học viên tại mọi thời điểm chỉ nằm ở đúng **1 trong 4 
 | `NORMAL` | **Chưa đạt:** `< 75đ` **HOẶC** `≥ 2 Major` **HOẶC** tái phạm bất kỳ `🔴` **HOẶC** dính `🚫` | **Reset `0/5`** | `NORMAL` *(Khóa bậc)* | Khóa bậc; nếu lặp `🔴` 2 bài liên tiếp thì ưu tiên 2 bài tới sửa dứt điểm lỗi đó. |
 | `NORMAL` | **Quá tải cấp 1:** 2 bài liên tiếp `< 70đ` **HOẶC** 1 bài `< 65đ` kèm `≥ 3 Major` | **Reset `0/5`** | **`EASE_OFF`** | Giảm 15–20% độ dài, tỷ lệ `85% ôn / 15% mới`, giữ format dễ. |
 | `NORMAL` / `EASE_OFF` | **Quá tải cấp 2:** **3 bài liên tiếp `< 65đ`** **HOẶC** ở `EASE_OFF` quá 3 bài vẫn chưa thoát | **Reset `0/5`** | **Lùi nửa bậc (`STEP_DOWN`) → `NORMAL`** | Lùi 1 nấc (không dưới `A1`) để xây lại nền vững, giữ danh sách `🔴` để xử lý triệt để. |
-| `CHECKPOINT` (`4/5`) | **ĐẬU CẢ 7 CỔNG** (xem Mục 2D bên dưới) | **Nâng nửa bậc**, reset `0/5` | **`RAMP_UP` (1/2)** | Sang bậc mới với **Bài Ramp-up #1** (`80/20`, cận dưới độ dài, format quen). |
+| `CHECKPOINT` (`4/5`) | **ĐẬU CẢ 8 CỔNG** (xem Mục 2D bên dưới) | **Nâng nửa bậc**, reset `0/5` | **`RAMP_UP` (1/2)** | Sang bậc mới với **Bài Ramp-up #1** (`80/20`, cận dưới độ dài, format quen). |
 | `CHECKPOINT` (`4/5`) | **Hụt nhẹ:** `75–84đ` hoặc dính `1 Major` không phải 🔴, `0 🔴`, `0 🚫` | **Lùi `3/5`** | `NORMAL` | Ôn đúng lỗi vừa hụt; đạt lại 1 bài thường lên `4/5` rồi thi Checkpoint format khác. |
 | `CHECKPOINT` (`4/5`) | **Rớt nặng:** `< 75đ` hoặc tái phạm `🔴` hoặc dính `🚫` | **Reset `0/5`** | `NORMAL` *(Khóa bậc)* | Khóa bậc hiện tại, xử lý sạch `🔴` và `🚫` trước khi tích lại chuỗi. |
 | `RAMP_UP` (`1/2 → 2/2`) | **Đạt chuẩn bậc mới** | `streak + 1` | `RAMP_UP (2/2)` → `NORMAL` | Chuyển dần từ `80/20` → `75/25` → `70/30`. |
@@ -159,8 +159,8 @@ Mỗi học viên tại mọi thời điểm chỉ nằm ở đúng **1 trong 4 
 | `EASE_OFF` | **Đạt ≥ 78đ và ≤ 1 Major và `0 🔴`** (lần 1 → lần 2 liên tiếp) | `0/5` | Lần 1: giữ `EASE_OFF` · Lần 2: **`NORMAL`** | Khi thoát `EASE_OFF`, quay lại nhịp chuẩn `70/30` của bậc hiện tại. |
 | **Nghỉ dài ≥ 14 ngày** | **Bài Khởi động (Warm-up)** | Đạt chuẩn: `+1` · Chưa đạt: giữ nguyên `streak` | Giữ trạng thái trước đó | Bài đầu quay lại giảm 15% độ dài, tập trung nhắc nhớ `🔴/🟡` cũ, không phạt lùi chuỗi. |
 
-### D. 7 Cổng bắt buộc để chính thức NÂNG NỬA BẬC (All 7 MUST Pass)
-Chỉ được phép nâng trình độ lên 1 nấc kế tiếp khi thỏa **ĐỒNG THỜI cả 7 cổng sau**:
+### D. 8 Cổng bắt buộc để chính thức NÂNG NỬA BẬC (All 8 MUST Pass)
+Chỉ được phép nâng trình độ lên 1 nấc kế tiếp khi thỏa **ĐỒNG THỜI cả 8 cổng sau**:
 
 1. **Cổng 1 — Chuỗi ổn định (`5/5`):** Đạt **5 bài liên tiếp** đạt ngưỡng điểm tối thiểu của bậc hiện tại (`≥ 85đ` cho A1–B1+; `≥ 88đ` cho B2; `≥ 90đ` cho B2+–C1).
 2. **Cổng 2 — Điểm trung bình chuỗi:** Trung bình cộng 5 bài trong chuỗi đạt **≥ ngưỡng trung bình của bậc** (xem Mục 5 — VD: `≥ 88đ` cho A1–B1+, `≥ 90đ` cho B2, `≥ 92đ` cho B2+–C1).
@@ -172,6 +172,9 @@ Chỉ được phép nâng trình độ lên 1 nấc kế tiếp khi thỏa **Đ
    - **`≥ 3` format khác nhau** đối với `A2+, B1, B1+, B2, B2+`.
    - **`≥ 4` format khác nhau** đối với `C1, C2`.
 7. **Cổng 7 — Đậu Bài Checkpoint (bài thứ 5):** Là bài tổng hợp có format khác bài thứ 4, gài chủ đích **≥ 3 lỗi cũ học viên từng mắc** + toàn bộ cấu trúc trọng tâm của bậc, đạt ngưỡng điểm của bậc, **`0 Major`**, **`0 🔴`**, **`0 🚫`**.
+8. **Cổng 8 — Độ phủ Từ vựng & Chủ đề (`Lexical Breadth Gate`):** Chuỗi 5 bài **KHÔNG ĐƯỢC** chỉ lặp đi lặp lại cùng 1 nhóm từ vựng/chủ đề quen (VD: cứ xoay quanh `coffee shop, delicious lunch, Saturday morning`). Phải thỏa đồng thời:
+   - Phủ tối thiểu **số chủ đề từ vựng khác nhau** theo bảng Mục 5B (`≥ 3 chủ đề` cho A1–A2; `≥ 4 chủ đề` cho A2+–B2+; `≥ 5 chủ đề` cho C1–C2).
+   - Dùng đúng chủ động tối thiểu **10–25 từ/cụm mới của bậc hiện tại** (xem hạn mức từng bậc ở Mục 5B), và đạt **0 lỗi `V1` (dùng sai nghĩa từ)** trong 2 bài cuối của chuỗi.
 
 ---
 
@@ -278,8 +281,9 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
 
 ---
 
-## 5. Bảng tra cứu nhanh 10 bậc (`A1 → C2`)
+## 5. Bảng tra cứu nhanh & Lộ trình Từ vựng bắt buộc 10 bậc (`A1 → C2`)
 
+### A. Chỉ số định lượng tổng quan
 | Bậc | Độ dài đề chuẩn | Độ dài Ramp-up (#1) | Điểm tối thiểu từng bài (`5/5`) | Điểm TB 5 bài tối thiểu | Trần Major / bài | Trần Minor / bài | Trần trừ mỗi nhóm A / B / C / D *(bài đạt chuẩn)* | Format tối thiểu / 5 bài |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | **A1** | 2–3 câu (25–40 từ) | — | **≥ 85đ** | **≥ 88đ** | `0` | `≤ 3` | `A≤4 · B≤4 · C≤4 · D≤3` | `2` |
@@ -292,6 +296,22 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
 | **B2+** | 140–180 từ | ~135 từ | **≥ 90đ** | **≥ 92đ** | `0` | `≤ 2` | `A≤2 · B≤2 · C≤4 · D≤2` | `3` |
 | **C1** | 180–250 từ | ~175 từ | **≥ 90đ** | **≥ 93đ** | `0` | `≤ 1` | `A≤2 · B≤2 · C≤2 · D≤2` | `4` |
 | **C2** | 200–300+ từ | ~200 từ | **≥ 95đ** | **≥ 96đ** | `0` | `0` | `A=0 · B=0 · C≤2 · D=0` | `4` |
+
+### B. Lộ trình Từ vựng, Chủ đề & Hạn mức mở rộng (Chống học tủ 1 nhóm từ)
+> **Mục tiêu cốt lõi:** Ngữ pháp đúng nhưng chỉ dùng đi dùng lại ~40 từ quen thuộc thì **KHÔNG ĐƯỢC nâng trình độ**. Mỗi bậc bắt buộc phải mở rộng dần **vốn từ chủ động** theo đúng chủ đề dưới đây.
+
+| Bậc | Vốn từ chủ động mục tiêu | Từ / cụm mới mỗi bài | Chủ đề tối thiểu / chuỗi 5 bài | Từ mới tối thiểu đạt trong chuỗi 5 bài | Kho chủ đề xoay vòng bắt buộc (không lặp 2 bài liền) |
+| :-: | :-: | :-: | :-: | :-: | :--- |
+| **A1** | **~500 từ** | **2–3 từ** | **`3` chủ đề** | **10–12 từ** | Gia đình · Nhà cửa & đồ dùng · Ăn uống & đi chợ · Quần áo & màu sắc · Thời tiết · Giờ giấc & lịch trình · Đi lại cơ bản · Sở thích · Cảm xúc đơn giản · Sức khỏe nhẹ |
+| **A1+** | **~850 từ** | **2–4 từ** | **`3` chủ đề** | **12–15 từ** | Hẹn gặp & kế hoạch · Mua sắm & giá cả · Hỏi đường & phương tiện · Công việc/học tập thường ngày · Ngoại hình & tính cách · Thể thao · Dọn dẹp nhà cửa · Nhà hàng/quán nước |
+| **A2** | **~1.400 từ** | **3–4 từ** | **`3` chủ đề** | **15–18 từ** | Du lịch & đặt phòng · Trải nghiệm cuối tuần · Công sở cơ bản · Mua hàng & đổi trả · Sức khỏe & khám bệnh · Sự cố nhỏ hằng ngày · Phim ảnh/sách · So sánh lựa chọn |
+| **A2+** | **~2.000 từ** | **3–5 từ/cụm** | **`4` chủ đề** | **16–20 từ/cụm** | Làm việc từ xa · Thói quen sống lành mạnh · Quản lý thời gian · Học kỹ năng mới · Phản hồi dịch vụ · Giao tiếp nhóm · Chi tiêu cá nhân · Môi trường sống |
+| **B1** | **~2.800 từ** | **3–5 cụm** | **`4` chủ đề** | **18–22 cụm** | Báo cáo tiến độ · Xử lý phàn nàn · Đề xuất ý tưởng · Hướng dẫn đồng nghiệp · Phối hợp dự án · Quản lý căng thẳng · Đào tạo/họp nhóm · Đời sống đô thị |
+| **B1+** | **~3.600 từ** | **4–5 cụm** | **`4` chủ đề** | **20–24 cụm** | IT: Giám sát & cảnh báo · Lưu trữ & sao lưu · Triển khai & kiểm thử · Cơ sở dữ liệu & bộ nhớ đệm · Phân quyền & bảo mật · Hiệu năng API · Tài liệu Runbook/Stand-up |
+| **B2** | **~5.000 từ** | **4–6 cụm/phrasal verb** | **`4` chủ đề** | **22–25 cụm** | Post-mortem sự cố · Release notes & bảo trì · Review PR · Trao đổi khách hàng nhạy cảm · Lập kế hoạch mở rộng hệ thống · Theo dõi KPI/SLA · Đánh giá công cụ |
+| **B2+** | **~6.500 từ** | **4–6 sắc thái/cụm** | **`4` chủ đề** | **22–25 cụm** | Phản biện kỹ thuật & trade-off · Từ chối khéo deadline · Đàm phán phạm vi (scope) · Đánh giá rủi ro · Phân tích nguyên nhân đa tầng · Tư vấn giải pháp |
+| **C1** | **~8.500–10.000 từ** | **4–6 idiom/collocation** | **`5` chủ đề** | **25+ cụm** | Kiến trúc hệ thống quy mô lớn · Khủng hoảng cấp điều hành · Văn hóa kỹ thuật & mentoring · Phỏng vấn Senior/Lead · Chiến lược sản phẩm · Tech debt & refactor |
+| **C2** | **12.000+ từ** | **Linh hoạt theo sắc thái** | **`5` chủ đề** | **Độ chính xác bản xứ** | Công bố sự cố công khai · Blog kỹ thuật chuyên sâu · Ngoại giao đối tác · Tranh luận đa góc nhìn · Đời sống/văn hóa giàu ẩn ý |
 
 ---
 
@@ -587,7 +607,7 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
   2. Dùng `big spike` thay vì `sharp / sudden spike` → **`V3` (`-2đ`, Minor)**
   3. 1 typo `interupt` → **`P2` (`-2đ`, Minor)**
 - **Tính điểm:** `100 - 0 - 2 - 2 - 2 = 94/100đ` (`0 Major`, `3 Minor`, `ΔA=0, ΔB=2, ΔC=2, ΔD=2`).
-- **Kiểm tra đủ 7 Cổng:**
+- **Kiểm tra đủ 8 Cổng:**
   1. `streak` = `5/5` ✅
   2. Trung bình 5 bài = `(89 + 91 + 88 + 92 + 94) / 5 = 90.8đ ≥ 88đ` ✅
   3. Số lỗi `🔴 = 0` ✅
@@ -595,18 +615,24 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
   5. Cân bằng 4 nhóm điểm (`A=0, B=2, C=2, D=2`) ✅
   6. 4 format khác nhau (`Email, Slack, Runbook, Mini-RFC` ≥ 3) ✅
   7. Đậu Bài Checkpoint (gài đủ 3 lỗi cũ, làm đúng 100%) ✅
+  8. Phủ `4` chủ đề IT khác nhau (giám sát, lưu trữ, kiểm thử, hiệu năng) + dùng đúng `22` cụm mới (`≥ 20`) + `0` lỗi `V1` ở 2 bài cuối ✅
 - **Quyết định:** **Chính thức nâng từ `B1+` → `B2`!** Reset `streak = 0/5`, chuyển trạng thái sang **`RAMP_UP (1/2)`** — bài đầu tiên của bậc `B2` sẽ chỉ dài ~110 từ, dùng format quen thuộc (`Slack` hoặc `Email`), tỷ lệ `80% ôn B1+ / 20% mới B2`.
 
 ---
 
 ## 8. Quy chuẩn Thiết kế Đề bài, Văn phong Tự nhiên, UI, TTS & Quy trình Vận hành D1
 
-### A. Giao thức chống quá tải (Anti-Overload Protocol)
+### A. Giao thức chống quá tải & Mở rộng Từ vựng (Anti-Overload & Lexical Expansion)
 - **Tỷ lệ kiến thức mới theo trạng thái:**
-  - `NORMAL`: **70% ôn lỗi & cụm đã học / 30% mở rộng 1–3 cụm mới**.
+  - `NORMAL`: **70% ôn lỗi & cụm đã học / 30% mở rộng từ vựng & cấu trúc mới**.
   - `RAMP_UP` (#1 / #2): **80% ôn / 20% mới** → **75% ôn / 25% mới**.
   - `EASE_OFF`: **85% ôn chắc nền / 15% mới**.
-- **Quy tắc tăng 1 trục mỗi bài (One-Axis Rule):** Giữa 2 bài liên tiếp, chỉ được tăng **tối đa 1 trục**: Độ dài, HOẶC Format mới, HOẶC 1 cấu trúc ngữ pháp mới — tuyệt đối không tăng dồn 2–3 trục cùng lúc.
+- **Quy tắc Bắt buộc Mở rộng & Xoay vòng Từ vựng (Chống "học tủ" 1 nhóm từ):**
+  - Mỗi bài mới **BẮT BUỘC đưa vào đúng hạn mức từ/cụm mới của bậc** ở **Mục 5B** (`A1: 2–3 từ mới`, `A1+: 2–4`, `A2: 3–4`, ..., `B1+: 4–5 cụm`, `B2–C1: 4–6 cụm/idiom`).
+  - **CẤM lặp lại cùng 1 chủ đề từ vựng 2 bài liên tiếp** (VD: ở `A1`, nếu bài trước đã nói *quán cà phê – đọc sách – ăn trưa*, bài kế phải xoay sang chủ đề khác trong kho Mục 5B như *thời tiết, quần áo, đi chợ, sức khỏe nhẹ, giờ giấc, phương tiện đi lại, việc nhà*).
+  - **CẤM nâng bậc ảo chỉ vì ngữ pháp đúng trên 1 bộ từ lặp lại:** Khi chấm bài, luôn ghi nhận **từ/cụm mới học viên dùng đúng** và kiểm tra **Cổng 8** trước khi cho thi/đậu Checkpoint.
+  - **Nhắc lại từ vựng ngắt quãng (`Spaced Lexical Recycling`):** Mỗi bài mới kéo lại tự nhiên **1–2 từ mới đã học từ 3–5 bài trước** để biến từ vựng thụ động thành vốn từ dùng được ngay.
+- **Quy tắc tăng 1 trục mỗi bài (One-Axis Rule):** Giữa 2 bài liên tiếp, chỉ được tăng **tối đa 1 trục**: Độ dài, HOẶC Format mới, HOẶC 1 cấu trúc ngữ pháp mới — tuyệt đối không tăng dồn 2–3 trục cùng lúc. *(Từ vựng mới theo hạn mức Mục 5B vẫn được duy trì đều ở mọi bài ở trạng thái `NORMAL`.)*
 - **Quy tắc 1 Tình huống – 1 Mạch chuyện (Single-Context Cohesion Rule):**
   - Mọi đề bài (đặc biệt ở bậc `A1–A2` chỉ dài 2–4 câu) **bắt buộc xoay quanh ĐÚNG 1 tình huống cụ thể, liền mạch từ câu đầu đến câu cuối** — câu sau phải nối tiếp tự nhiên với câu trước như một tin nhắn, đoạn hội thoại hay mẩu chuyện đời thật.
   - **CẤM tuyệt đối** ghép 3 câu rời rạc không liên quan nhau (VD: câu 1 nói thói quen sáng, câu 2 nhảy sang đi xem phim thứ Bảy, câu 3 nhảy sang ăn tối Chủ nhật) chỉ để cố nhồi cho đủ checklist từ vựng/lỗi cũ.
@@ -683,20 +709,20 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
 3. **Chấm từng lỗi đối chiếu Mục 1:** gán mã (`G1–G8`, `M1–M3`, `V1–V3`, `P1–P4`), kiểm tra 10 Audit Rules và đối chiếu danh sách `🔴`/`🟡` trong `notes`.
 4. **Tính điểm chính xác theo công thức** (kiểm tra trần từng nhóm A/B/C/D và phạt `🔴`).
 5. **Kiểm tra Điều kiện chặn (`🚫`)** của bậc hiện tại ở Mục 6.
-6. **Cập nhật Máy trạng thái (Mục 2):** cập nhật `streak`, xác định trạng thái mới (`NORMAL / CHECKPOINT / RAMP_UP / EASE_OFF / STEP_DOWN`), kiểm tra đủ 7 Cổng nếu vừa chấm Checkpoint.
+6. **Cập nhật Máy trạng thái (Mục 2):** cập nhật `streak`, xác định trạng thái mới (`NORMAL / CHECKPOINT / RAMP_UP / EASE_OFF / STEP_DOWN`), kiểm tra đủ **8 Cổng** (bao gồm **Cổng 8 — Từ vựng & Chủ đề**) nếu vừa chấm Checkpoint.
 7. **Cập nhật Vòng đời Điểm yếu (Mục 3):** chỉ cộng `+1` nếu có `Active-Test`; tốt nghiệp lên `🟢` hoặc nâng lên `🔴 (0/3)` theo đúng quy tắc.
 8. **Soạn `items.feedback`** đúng chuẩn UI Highlighting (Mục 8D) + sạch TTS (Mục 8E) rồi ghi vào D1.
-9. **Cập nhật `notes.content`** theo đúng Mẫu chuẩn bên dưới rồi ghi vào D1.
-10. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), xoay format khác bài trước, gài `1–2 🔴` + `1–2 🟡` + `2–3` collocation cũ, giữ đúng độ dài theo trạng thái (`NORMAL / RAMP_UP / EASE_OFF`) rồi insert bài mới (đúng **1 bài/lần**) vào D1.
+9. **Cập nhật `notes.content`** theo đúng Mẫu chuẩn bên dưới (bao gồm chủ đề & từ mới đã nạp ở Mục 5) rồi ghi vào D1.
+10. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), xoay **format VÀ chủ đề từ vựng khác bài trước**, đưa vào đúng **hạn mức từ/cụm mới ở Mục 5B**, giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
 ```markdown
 ### 1. Tổng quan
 - **Trình độ:** **<Bậc>** *(Trạng thái: <NORMAL/CHECKPOINT/RAMP_UP/EASE_OFF> | Chuỗi lên <Bậc kế>: X/5 | Điểm gần nhất: Y/100)* | **Hoàn thành:** N bài.
-- **Định hướng:** <Chủ đề>, <độ dài chuẩn>, phong cách tự nhiên (không hàn lâm), xoay vòng format.
+- **Định hướng:** <Chủ đề>, <độ dài chuẩn>, phong cách tự nhiên (không hàn lâm), xoay vòng format & mở rộng từ vựng theo `GRADING_RUBRIC.md`.
 
 ### 2. Nhật ký gần nhất (5 bài)
-- **#<num>** (*<Format>* — **<Điểm>/100**, <0 Major / X Minor>): <Tóm tắt ngắn điểm đạt & điểm sửa>.
+- **#<num>** (*<Format>* · Chủ đề: *<Topic>* — **<Điểm>/100**, <0 Major / X Minor>): <Tóm tắt điểm đạt, từ mới & điểm sửa>.
 
 ### 3. Kỹ năng đã vững (🟢)
 - <Kỹ năng đã tốt nghiệp từ 🟡/🔴 hoặc đã chứng minh ổn định>
@@ -705,17 +731,18 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
 - 🔴 **(0/3)** **<Tên quy tắc gốc>:** ❌ `...` → ✅ `...` · *Mẹo nhớ:* ...
 - 🟡 **(1/2)** **<Tên quy tắc gốc>:** ❌ `...` → ✅ `...` · *Mẹo nhớ:* ...
 
-### 5. Collocation & Cụm từ tự nhiên đang ôn
-- `...` · `...` · `...`
+### 5. Từ vựng, Collocation & Chủ đề đã phủ (Cổng 8)
+- **Chủ đề chuỗi hiện tại:** <Liệt kê các chủ đề trong 5 bài gần nhất> (`X/3` hoặc `X/4`)
+- **Từ/cụm mới đã nạp (`Y/<hạn mức>`):** `...` · `...` · `...`
 
 ### 6. Lộ trình 1–2 bài tới
-- Bài kế tiếp: <Format dự kiến>, mục tiêu gài ôn <danh sách lỗi cụ thể>, trạng thái <NORMAL/CHECKPOINT/RAMP_UP/EASE_OFF>.
+- Bài kế tiếp: <Format dự kiến> · **Chủ đề mới:** <Topic khác bài trước> · **Từ mới mục tiêu:** <2–6 từ/cụm> · gài ôn <danh sách lỗi cụ thể>.
 ```
 
 ### H. Hồ sơ riêng từng học viên
 - **Đức (`leducst1@gmail.com`):**
-  - Bậc hiện tại: **`B1+`** · Trạng thái: `NORMAL` · `streak: 0/5` · Đã hoàn thành: `82` bài (đang ở bài `#83`).
-  - Chủ đề: **IT System / Engineering thực tế**, `1 bài/lần` (`4–6 câu`, `90–125 từ`), văn phong công sở tự nhiên (không hàn lâm), giọng UK Nam.
+  - Bậc hiện tại: **`B1+`** · Trạng thái: `NORMAL` · `0 🔴` · `streak: 0/5` · Đã hoàn thành: `84` bài (điểm gần nhất `80/100`).
+  - Chủ đề: **IT System / Engineering thực tế**, `1 bài/lần` (`4–6 câu`, `90–125 từ`), **4–5 cụm mới/bài**, xoay vòng chủ đề kỹ thuật & format, văn phong công sở tự nhiên (không hàn lâm), giọng UK Nam.
 - **Sương (`suongtranst1@gmail.com`):**
-  - Bậc hiện tại: **`A1`** · Trạng thái: `NORMAL` · `streak: 0/5` · Đã hoàn thành: `1` bài (đang ở bài `#2`).
-  - Chủ đề: **Giao tiếp đời thường hằng ngày**, `1 bài ngắn/lần` (`2–3 câu`, `25–40 từ`), thân thiện, rõ ràng, tăng tốc thật chậm để không gây ngợp.
+  - Bậc hiện tại: **`A1`** · Trạng thái: `NORMAL` · `0 🔴` · `streak: 1/5` · Đã hoàn thành: `18` bài (điểm gần nhất `100/100`, đang làm `#19`).
+  - Chủ đề: **Giao tiếp đời thường hằng ngày**, `1 bài ngắn/lần` (`2–3 câu`, `25–40 từ`, 1 mạch chuyện liền mạch), **2–3 từ mới/bài** xoay vòng đa dạng chủ đề (thời tiết, quần áo, đi chợ, sức khỏe nhẹ, giờ giấc, phương tiện, việc nhà — tránh lặp lại mỗi cà phê/đọc sách/ăn trưa!).
