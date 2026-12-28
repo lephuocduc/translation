@@ -269,6 +269,73 @@ function redirectWithCookies(location, cookies = []) {
   return new Response(null, { status: 302, headers });
 }
 
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function computeSm2Schedule(card, rating, now = Date.now()) {
+  let reps = Math.max(0, Number(card.reps) || 0);
+  let intervalDays = Math.max(0, Number(card.interval_days) || 0);
+  let ease = Number(card.ease);
+  if (!Number.isFinite(ease) || ease < 1.3) ease = 2.5;
+  let lapses = Math.max(0, Number(card.lapses) || 0);
+  let dueAt = now;
+
+  if (rating === "again") {
+    reps = 0;
+    lapses += 1;
+    ease = Math.max(1.3, Number((ease - 0.2).toFixed(2)));
+    intervalDays = 0;
+    dueAt = now + MINUTE_MS;
+  } else if (rating === "hard") {
+    if (reps === 0) {
+      intervalDays = 0;
+      dueAt = now + 10 * MINUTE_MS;
+    } else {
+      intervalDays = Math.max(1, Math.round(intervalDays * 1.2));
+      ease = Math.max(1.3, Number((ease - 0.15).toFixed(2)));
+      dueAt = now + intervalDays * DAY_MS;
+    }
+  } else if (rating === "good") {
+    if (reps === 0) {
+      reps = 1;
+      intervalDays = 1;
+    } else if (reps === 1) {
+      reps = 2;
+      intervalDays = 6;
+    } else {
+      reps += 1;
+      intervalDays = Math.max(intervalDays + 1, Math.round(intervalDays * ease));
+    }
+    dueAt = now + intervalDays * DAY_MS;
+  } else if (rating === "easy") {
+    if (reps === 0) {
+      reps = 1;
+      intervalDays = 4;
+    } else {
+      reps += 1;
+      intervalDays = Math.max(intervalDays + 2, Math.round(intervalDays * ease * 1.3));
+    }
+    ease = Math.min(3.2, Number((ease + 0.15).toFixed(2)));
+    dueAt = now + intervalDays * DAY_MS;
+  }
+
+  return { reps, interval_days: intervalDays, ease, lapses, due_at: dueAt, last_rating: rating };
+}
+
+function buildFlashcardStats(cards, now = Date.now()) {
+  let due = 0;
+  let newCount = 0;
+  let learningCount = 0;
+  let masteredCount = 0;
+  for (const c of cards) {
+    if ((Number(c.due_at) || 0) <= now) due += 1;
+    if ((Number(c.reps) || 0) === 0 && !c.last_rating) newCount += 1;
+    else if ((Number(c.interval_days) || 0) >= 7) masteredCount += 1;
+    else learningCount += 1;
+  }
+  return { total: cards.length, due, newCount, learningCount, masteredCount };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -482,6 +549,113 @@ export default {
           "SELECT content FROM notes WHERE user_email = ?"
         ).bind(currentUser.email).first();
         return json({ content: row?.content || "" });
+      }
+
+      // GET /api/flashcards
+      if (request.method === "GET" && pathname === "/api/flashcards") {
+        const { results } = await env.DB.prepare(
+          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
+           FROM flashcards
+           WHERE user_email = ?
+           ORDER BY due_at ASC, id DESC`
+        ).bind(currentUser.email).all();
+        const cards = results || [];
+        return json({ cards, stats: buildFlashcardStats(cards), serverNow: Date.now() });
+      }
+
+      // POST /api/flashcards
+      if (request.method === "POST" && pathname === "/api/flashcards") {
+        const body = await request.json().catch(() => ({}));
+        const front = String(body.front || "").trim();
+        const back = String(body.back || "").trim();
+        const example = String(body.example || "").trim();
+        const note = String(body.note || "").trim();
+        const topic = String(body.topic || "").trim();
+        if (!front || !back) {
+          return json({ ok: false, error: "Vui lòng nhập cả từ tiếng Anh và nghĩa tiếng Việt." }, 400);
+        }
+        const res = await env.DB.prepare(
+          `INSERT INTO flashcards (user_email, front, back, example, note, topic, due_at)
+           VALUES (?, ?, ?, ?, ?, ?, 0)`
+        ).bind(currentUser.email, front, back, example, note, topic).run();
+        const card = await env.DB.prepare(
+          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
+           FROM flashcards WHERE id = ? AND user_email = ?`
+        ).bind(res.meta?.last_row_id, currentUser.email).first();
+        return json({ ok: true, card }, 201);
+      }
+
+      // POST /api/flashcards/:id/review
+      const fcReviewMatch = pathname.match(/^\/api\/flashcards\/(\d+)\/review$/);
+      if (request.method === "POST" && fcReviewMatch) {
+        const id = Number(fcReviewMatch[1]);
+        const body = await request.json().catch(() => ({}));
+        const rating = String(body.rating || "").trim().toLowerCase();
+        if (!["again", "hard", "good", "easy"].includes(rating)) {
+          return json({ ok: false, error: "Đánh giá không hợp lệ." }, 400);
+        }
+        const card = await env.DB.prepare(
+          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
+           FROM flashcards WHERE id = ? AND user_email = ?`
+        ).bind(id, currentUser.email).first();
+        if (!card) {
+          return json({ ok: false, error: "Không tìm thấy thẻ từ vựng." }, 404);
+        }
+        const next = computeSm2Schedule(card, rating, Date.now());
+        await env.DB.prepare(
+          `UPDATE flashcards
+           SET reps = ?, interval_days = ?, ease = ?, lapses = ?, due_at = ?, last_rating = ?, updated_at = CURRENT_TIMESTAMP
+           WHERE id = ? AND user_email = ?`
+        ).bind(
+          next.reps,
+          next.interval_days,
+          next.ease,
+          next.lapses,
+          next.due_at,
+          next.last_rating,
+          id,
+          currentUser.email
+        ).run();
+        return json({ ok: true, card: { ...card, ...next }, serverNow: Date.now() });
+      }
+
+      // PUT or DELETE /api/flashcards/:id
+      const fcMatch = pathname.match(/^\/api\/flashcards\/(\d+)$/);
+      if (fcMatch && request.method === "PUT") {
+        const id = Number(fcMatch[1]);
+        const body = await request.json().catch(() => ({}));
+        const front = String(body.front || "").trim();
+        const back = String(body.back || "").trim();
+        const example = String(body.example || "").trim();
+        const note = String(body.note || "").trim();
+        const topic = String(body.topic || "").trim();
+        if (!front || !back) {
+          return json({ ok: false, error: "Vui lòng nhập cả từ tiếng Anh và nghĩa tiếng Việt." }, 400);
+        }
+        const res = await env.DB.prepare(
+          `UPDATE flashcards
+           SET front = ?, back = ?, example = ?, note = ?, topic = ?, updated_at = CURRENT_TIMESTAMP
+           WHERE id = ? AND user_email = ?`
+        ).bind(front, back, example, note, topic, id, currentUser.email).run();
+        if ((res.meta?.changes ?? 0) === 0) {
+          return json({ ok: false, error: "Không tìm thấy thẻ từ vựng." }, 404);
+        }
+        const card = await env.DB.prepare(
+          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
+           FROM flashcards WHERE id = ? AND user_email = ?`
+        ).bind(id, currentUser.email).first();
+        return json({ ok: true, card });
+      }
+
+      if (fcMatch && request.method === "DELETE") {
+        const id = Number(fcMatch[1]);
+        const res = await env.DB.prepare(
+          "DELETE FROM flashcards WHERE id = ? AND user_email = ?"
+        ).bind(id, currentUser.email).run();
+        if ((res.meta?.changes ?? 0) === 0) {
+          return json({ ok: false, error: "Không tìm thấy thẻ từ vựng." }, 404);
+        }
+        return json({ ok: true });
       }
 
       // POST /api/grade — Grade only translated & ungraded items for current user
