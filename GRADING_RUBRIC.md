@@ -173,8 +173,8 @@ Chỉ được phép nâng trình độ lên 1 nấc kế tiếp khi thỏa **Đ
    - **`≥ 4` format khác nhau** đối với `C1, C2`.
 7. **Cổng 7 — Đậu Bài Checkpoint (bài thứ 5):** Là bài tổng hợp có format khác bài thứ 4, gài chủ đích **≥ 3 lỗi cũ học viên từng mắc** + toàn bộ cấu trúc trọng tâm của bậc, đạt ngưỡng điểm của bậc, **`0 Major`**, **`0 🔴`**, **`0 🚫`**.
 8. **Cổng 8 — Độ phủ Từ vựng & Chủ đề (`Lexical Breadth Gate`):** Chuỗi 5 bài **KHÔNG ĐƯỢC** chỉ lặp đi lặp lại cùng 1 nhóm từ vựng/chủ đề quen (VD: cứ xoay quanh `coffee shop, delicious lunch, Saturday morning`). Phải thỏa đồng thời:
-   - Phủ tối thiểu **số chủ đề từ vựng khác nhau** theo bảng Mục 5B (`≥ 3 chủ đề` cho A1–A2; `≥ 4 chủ đề` cho A2+–B2+; `≥ 5 chủ đề` cho C1–C2).
-   - Dùng đúng chủ động tối thiểu **10–25 từ/cụm mới của bậc hiện tại** (xem hạn mức từng bậc ở Mục 5B), và đạt **0 lỗi `V1` (dùng sai nghĩa từ)** trong 2 bài cuối của chuỗi.
+   - Phủ tối thiểu **số chủ đề chuyển tiếp mềm** theo bảng Mục 5B (`≥ 2–3 chủ đề` cho A1; `≥ 3 chủ đề` cho A1+–A2; `≥ 4 chủ đề` cho A2+–B2+; `≥ 5 chủ đề` cho C1–C2).
+   - Dùng đúng chủ động tối thiểu số từ/cụm mới của bậc hiện tại (`A1: 6–10 từ`, `A1+: 10–12`, `A2: 12–15`, ..., xem Mục 5B), và đạt **0 lỗi `V1` (dùng sai nghĩa từ)** trong 2 bài cuối của chuỗi.
 
 ---
 
@@ -300,11 +300,11 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
 ### B. Lộ trình Từ vựng, Chủ đề & Hạn mức mở rộng (Chống học tủ 1 nhóm từ)
 > **Mục tiêu cốt lõi:** Ngữ pháp đúng nhưng chỉ dùng đi dùng lại ~40 từ quen thuộc thì **KHÔNG ĐƯỢC nâng trình độ**. Mỗi bậc bắt buộc phải mở rộng dần **vốn từ chủ động** theo đúng chủ đề dưới đây.
 
-| Bậc | Vốn từ chủ động mục tiêu | Từ / cụm mới mỗi bài | Chủ đề tối thiểu / chuỗi 5 bài | Từ mới tối thiểu đạt trong chuỗi 5 bài | Kho chủ đề xoay vòng bắt buộc (không lặp 2 bài liền) |
+| Bậc | Vốn từ chủ động mục tiêu | Từ / cụm mới mỗi bài | Chủ đề tối thiểu / chuỗi 5 bài | Từ mới tối thiểu đạt trong chuỗi 5 bài | Kho chủ đề chuyển tiếp mềm (đổi dần qua 2–3 bài) |
 | :-: | :-: | :-: | :-: | :-: | :--- |
-| **A1** | **~500 từ** | **2–3 từ** | **`3` chủ đề** | **10–12 từ** | Gia đình · Nhà cửa & đồ dùng · Ăn uống & đi chợ · Quần áo & màu sắc · Thời tiết · Giờ giấc & lịch trình · Đi lại cơ bản · Sở thích · Cảm xúc đơn giản · Sức khỏe nhẹ |
-| **A1+** | **~850 từ** | **2–4 từ** | **`3` chủ đề** | **12–15 từ** | Hẹn gặp & kế hoạch · Mua sắm & giá cả · Hỏi đường & phương tiện · Công việc/học tập thường ngày · Ngoại hình & tính cách · Thể thao · Dọn dẹp nhà cửa · Nhà hàng/quán nước |
-| **A2** | **~1.400 từ** | **3–4 từ** | **`3` chủ đề** | **15–18 từ** | Du lịch & đặt phòng · Trải nghiệm cuối tuần · Công sở cơ bản · Mua hàng & đổi trả · Sức khỏe & khám bệnh · Sự cố nhỏ hằng ngày · Phim ảnh/sách · So sánh lựa chọn |
+| **A1** | **~500 từ** | **1–2 từ** | **`2–3` chủ đề** | **6–10 từ** | Gia đình · Nhà cửa & đồ dùng · Ăn uống & đi chợ · Quần áo & màu sắc · Thời tiết · Giờ giấc & lịch trình · Đi lại cơ bản · Sở thích · Cảm xúc đơn giản · Sức khỏe nhẹ |
+| **A1+** | **~850 từ** | **2–3 từ** | **`3` chủ đề** | **10–12 từ** | Hẹn gặp & kế hoạch · Mua sắm & giá cả · Hỏi đường & phương tiện · Công việc/học tập thường ngày · Ngoại hình & tính cách · Thể thao · Dọn dẹp nhà cửa · Nhà hàng/quán nước |
+| **A2** | **~1.400 từ** | **2–3 cụm** | **`3` chủ đề** | **12–15 cụm** | Du lịch & đặt phòng · Trải nghiệm cuối tuần · Công sở cơ bản · Mua hàng & đổi trả · Sức khỏe & khám bệnh · Sự cố nhỏ hằng ngày · Phim ảnh/sách · So sánh lựa chọn |
 | **A2+** | **~2.000 từ** | **3–5 từ/cụm** | **`4` chủ đề** | **16–20 từ/cụm** | Làm việc từ xa · Thói quen sống lành mạnh · Quản lý thời gian · Học kỹ năng mới · Phản hồi dịch vụ · Giao tiếp nhóm · Chi tiêu cá nhân · Môi trường sống |
 | **B1** | **~2.800 từ** | **3–5 cụm** | **`4` chủ đề** | **18–22 cụm** | Báo cáo tiến độ · Xử lý phàn nàn · Đề xuất ý tưởng · Hướng dẫn đồng nghiệp · Phối hợp dự án · Quản lý căng thẳng · Đào tạo/họp nhóm · Đời sống đô thị |
 | **B1+** | **~3.600 từ** | **4–5 cụm** | **`4` chủ đề** | **20–24 cụm** | IT: Giám sát & cảnh báo · Lưu trữ & sao lưu · Triển khai & kiểm thử · Cơ sở dữ liệu & bộ nhớ đệm · Phân quyền & bảo mật · Hiệu năng API · Tài liệu Runbook/Stand-up |
@@ -627,9 +627,12 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
   - `NORMAL`: **70% ôn lỗi & cụm đã học / 30% mở rộng từ vựng & cấu trúc mới**.
   - `RAMP_UP` (#1 / #2): **80% ôn / 20% mới** → **75% ôn / 25% mới**.
   - `EASE_OFF`: **85% ôn chắc nền / 15% mới**.
-- **Quy tắc Bắt buộc Mở rộng & Xoay vòng Từ vựng (Chống "học tủ" 1 nhóm từ):**
-  - Mỗi bài mới **BẮT BUỘC đưa vào đúng hạn mức từ/cụm mới của bậc** ở **Mục 5B** (`A1: 2–3 từ mới`, `A1+: 2–4`, `A2: 3–4`, ..., `B1+: 4–5 cụm`, `B2–C1: 4–6 cụm/idiom`).
-  - **CẤM lặp lại cùng 1 chủ đề từ vựng 2 bài liên tiếp** (VD: ở `A1`, nếu bài trước đã nói *quán cà phê – đọc sách – ăn trưa*, bài kế phải xoay sang chủ đề khác trong kho Mục 5B như *thời tiết, quần áo, đi chợ, sức khỏe nhẹ, giờ giấc, phương tiện đi lại, việc nhà*).
+- **Quy tắc Chuyển tiếp Mềm & Mở rộng Từ vựng (`Smooth Bridge Rule` — 2 bài kế nhau không khác quá nhiều):**
+  - **Giữ 70–80% vốn từ & khung câu quen** từ bài ngay trước, chỉ mở thêm **1 nhánh chủ đề nhỏ** và nạp đúng hạn mức **Mục 5B** (`A1: 1–2 từ mới/bài`, `A1+: 2–3`, `A2: 2–3 cụm`, `B1+: 4–5 cụm`).
+  - **CẤM nhảy cóc chủ đề kèm 4–6 từ lạ cùng lúc:** Muốn sang chủ đề mới phải **bắc cầu qua 2–3 bài liên tiếp**:
+    - *Sai (quá khác):* #19 *ở nhà – gia đình – phòng khách* → #20 *trời lạnh mưa + mặc áo khoác + mang ô* (~6 từ lạ → bị ngợp!).
+    - *Đúng (chuyển tiếp mềm):* #19 *ở nhà – phòng khách* → #20 *trời lạnh, có mưa + ở nhà uống trà nóng, đọc sách* (**+2 từ:** `cold`, `rainy`) → #21 *trời lạnh + mặc áo khoác ấm* (**+2 từ:** `wear`, `jacket`) → #22 *trời mưa + mang ô* (**+1 từ:** `umbrella`).
+  - **Chống "học tủ" 1 nhóm từ:** Sau 2–3 bài giữ cùng bối cảnh để vững từ mới, bắt buộc bắc cầu sang chủ đề kế tiếp trong kho Mục 5B — **không đứng yên 5–6 bài liên tiếp trên đúng 1 bộ từ cũ**.
   - **CẤM nâng bậc ảo chỉ vì ngữ pháp đúng trên 1 bộ từ lặp lại:** Khi chấm bài, luôn ghi nhận **từ/cụm mới học viên dùng đúng** và kiểm tra **Cổng 8** trước khi cho thi/đậu Checkpoint.
   - **Nhắc lại từ vựng ngắt quãng (`Spaced Lexical Recycling`):** Mỗi bài mới kéo lại tự nhiên **1–2 từ mới đã học từ 3–5 bài trước** để biến từ vựng thụ động thành vốn từ dùng được ngay.
 - **Quy tắc tăng 1 trục mỗi bài (One-Axis Rule):** Giữa 2 bài liên tiếp, chỉ được tăng **tối đa 1 trục**: Độ dài, HOẶC Format mới, HOẶC 1 cấu trúc ngữ pháp mới — tuyệt đối không tăng dồn 2–3 trục cùng lúc. *(Từ vựng mới theo hạn mức Mục 5B vẫn được duy trì đều ở mọi bài ở trạng thái `NORMAL`.)*
@@ -713,7 +716,7 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
 7. **Cập nhật Vòng đời Điểm yếu (Mục 3):** chỉ cộng `+1` nếu có `Active-Test`; tốt nghiệp lên `🟢` hoặc nâng lên `🔴 (0/3)` theo đúng quy tắc.
 8. **Soạn `items.feedback`** đúng chuẩn UI Highlighting (Mục 8D) + sạch TTS (Mục 8E) rồi ghi vào D1.
 9. **Cập nhật `notes.content`** theo đúng Mẫu chuẩn bên dưới (bao gồm chủ đề & từ mới đã nạp ở Mục 5) rồi ghi vào D1.
-10. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), xoay **format VÀ chủ đề từ vựng khác bài trước**, đưa vào đúng **hạn mức từ/cụm mới ở Mục 5B**, giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
+10. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
 ```markdown
@@ -744,5 +747,5 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
   - Bậc hiện tại: **`B1+`** · Trạng thái: `NORMAL` · `0 🔴` · `streak: 0/5` · Đã hoàn thành: `84` bài (điểm gần nhất `80/100`).
   - Chủ đề: **IT System / Engineering thực tế**, `1 bài/lần` (`4–6 câu`, `90–125 từ`), **4–5 cụm mới/bài**, xoay vòng chủ đề kỹ thuật & format, văn phong công sở tự nhiên (không hàn lâm), giọng UK Nam.
 - **Sương (`suongtranst1@gmail.com`):**
-  - Bậc hiện tại: **`A1`** · Trạng thái: `NORMAL` · `0 🔴` · `streak: 1/5` · Đã hoàn thành: `18` bài (điểm gần nhất `100/100`, đang làm `#19`).
-  - Chủ đề: **Giao tiếp đời thường hằng ngày**, `1 bài ngắn/lần` (`2–3 câu`, `25–40 từ`, 1 mạch chuyện liền mạch), **2–3 từ mới/bài** xoay vòng đa dạng chủ đề (thời tiết, quần áo, đi chợ, sức khỏe nhẹ, giờ giấc, phương tiện, việc nhà — tránh lặp lại mỗi cà phê/đọc sách/ăn trưa!).
+  - Bậc hiện tại: **`A1`** · Trạng thái: `NORMAL` · `0 🔴` · `streak: 0/5` · Đã hoàn thành: `19` bài (điểm gần nhất `94/100`, đang làm `#20`).
+  - Chủ đề: **Giao tiếp đời thường hằng ngày**, `1 bài ngắn/lần` (`2–3 câu`, `25–40 từ`, 1 mạch chuyện liền mạch), **1–2 từ mới/bài** theo quy tắc **Chuyển tiếp Mềm** (giữ 70–80% từ quen, bắc cầu sang chủ đề mới qua 2–3 bài để không bị ngợp).
