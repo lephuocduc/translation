@@ -706,7 +706,7 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
   - Dùng dấu chấm `.`, phẩy `,`, hai chấm `:`, hỏi chấm `?` rõ ràng để giọng Daniel UK ngắt nghỉ tự nhiên.
   - Các viết tắt IT chuẩn (`API`, `SQL`, `CPU`, `S3`, `R2`, `v2.4`, `500 errors`) giữ nguyên vì ElevenLabs đọc rất chuẩn.
 
-### F. Quy trình 10 bước bắt buộc cho MỖI phiên Chấm bài & Ra đề mới (SOP)
+### F. Quy trình 11 bước bắt buộc cho MỖI phiên Chấm bài & Ra đề mới (SOP)
 1. **Xác định đúng học viên** (`leducst1@gmail.com` hay `suongtranst1@gmail.com`) — không bao giờ nhầm lẫn dữ liệu 2 tài khoản.
 2. **Đọc D1 trước khi làm:** truy vấn `items` (bài mới nhất + 5 bài gần nhất) và `notes` hiện tại của học viên đó.
 3. **Chấm từng lỗi đối chiếu Mục 1:** gán mã (`G1–G8`, `M1–M3`, `V1–V3`, `P1–P4`), kiểm tra 10 Audit Rules và đối chiếu danh sách `🔴`/`🟡` trong `notes`.
@@ -716,7 +716,8 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
 7. **Cập nhật Vòng đời Điểm yếu (Mục 3):** chỉ cộng `+1` nếu có `Active-Test`; tốt nghiệp lên `🟢` hoặc nâng lên `🔴 (0/3)` theo đúng quy tắc.
 8. **Soạn `items.feedback`** đúng chuẩn UI Highlighting (Mục 8D) + sạch TTS (Mục 8E) rồi ghi vào D1.
 9. **Cập nhật `notes.content`** theo đúng Mẫu chuẩn bên dưới (bao gồm chủ đề & từ mới đã nạp ở Mục 5) rồi ghi vào D1.
-10. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
+10. **Tự động cập nhật bảng `flashcards` trên D1 (không dùng chủ đề):** sau mỗi lần chấm bài, nếu học viên **dùng sai, dịch sát chữ, quên hoặc viết sai chính tả từ/cụm từ nào** thì tự động `INSERT` vào `flashcards` của đúng `user_email` (kiểm tra không trùng `LOWER(front)`, để trống `topic = ''`, kèm nghĩa tiếng Việt `back`, câu ví dụ sạch TTS `example`, và mẹo nhớ ngắn `note`; `due_at = 0` để hiện nút **Bắt đầu ôn** ngay).
+11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
 ```markdown

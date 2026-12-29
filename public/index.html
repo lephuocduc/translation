@@ -388,34 +388,6 @@
       margin-top: 2px;
     }
 
-    .fc-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .fc-toolbar-left,
-    .fc-toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .fc-select {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      box-shadow: var(--shadow);
-    }
-
     .fc-stage {
       max-width: 640px;
       margin: 0 auto 24px;
@@ -472,19 +444,6 @@
     .fc-face-back {
       transform: rotateY(180deg);
       border-color: rgba(37, 99, 235, 0.35);
-    }
-
-    .fc-topic-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--primary);
-      background: rgba(37, 99, 235, 0.1);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    [data-theme="dark"] .fc-topic-pill {
-      background: rgba(59, 130, 246, 0.18);
     }
 
     .fc-front-text {
@@ -571,7 +530,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 32px 20px;
+      padding: 36px 22px;
       text-align: center;
       box-shadow: var(--shadow);
     }
@@ -582,145 +541,17 @@
     }
 
     .fc-done-box p {
-      margin: 0 0 16px;
+      margin: 0;
       color: var(--muted);
       font-size: 0.92rem;
     }
 
-    .fc-list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 24px 0 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .fc-deck-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
-    }
-
-    .fc-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .fc-item-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .fc-item-front {
-      font-weight: 700;
+    .fc-start-btn {
+      margin-top: 18px;
+      padding: 11px 22px;
       font-size: 0.98rem;
-      line-height: 1.3;
-    }
-
-    .fc-item-back {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .fc-item-ex {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .fc-item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .fc-due-tag {
-      font-size: 0.72rem;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(100, 116, 139, 0.14);
-      color: var(--muted);
-    }
-
-    .fc-due-tag.is-due {
-      background: rgba(220, 38, 38, 0.12);
-      color: #dc2626;
-    }
-
-    .fc-due-tag.is-new {
-      background: rgba(37, 99, 235, 0.12);
-      color: #2563eb;
-    }
-
-    .fc-due-tag.is-mastered {
-      background: rgba(22, 163, 74, 0.12);
-      color: #16a34a;
-    }
-
-    [data-theme="dark"] .fc-due-tag.is-due { color: #f87171; }
-    [data-theme="dark"] .fc-due-tag.is-new { color: #60a5fa; }
-    [data-theme="dark"] .fc-due-tag.is-mastered { color: #4ade80; }
-
-    .fc-item-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .fc-item-actions button {
-      padding: 4px 8px;
-      font-size: 0.78rem;
-    }
-
-    .fc-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .fc-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .fc-field label {
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .fc-field input,
-    .fc-field textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 16px;
-    }
-
-    .fc-form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
+      border-radius: 10px;
     }
 
     @media (max-width: 640px) {
@@ -1401,24 +1232,7 @@
         </div>
       </div>
 
-      <div class="fc-toolbar">
-        <div class="fc-toolbar-left">
-          <button type="button" id="btnAddCard" class="primary">➕ Thêm thẻ mới</button>
-          <button type="button" id="btnStudyAll">🔁 Ôn toàn bộ</button>
-        </div>
-        <div class="fc-toolbar-right">
-          <select id="fcTopicFilter" class="fc-select" title="Lọc theo chủ đề">
-            <option value="">Tất cả chủ đề</option>
-          </select>
-        </div>
-      </div>
-
       <div class="fc-stage" id="fcStage"></div>
-
-      <div class="fc-list-header">
-        <span id="fcListTitle">Danh sách thẻ (0)</span>
-      </div>
-      <div class="fc-deck-list" id="fcDeckList"></div>
     </section>
 
     <footer class="account-footer">
@@ -1427,44 +1241,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <div class="modal-backdrop" id="flashcardModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="fcModalTitle">➕ Thêm thẻ từ vựng</h2>
-        <button id="btnCloseFcModal" title="Đóng">✕</button>
-      </div>
-      <div class="modal-body">
-        <form class="fc-form" id="fcForm">
-          <input type="hidden" id="fcEditId" value="" />
-          <div class="fc-field">
-            <label for="fcFront">Mặt trước — Từ / cụm tiếng Anh *</label>
-            <input id="fcFront" type="text" required placeholder="VD: wear a warm jacket" autocomplete="off" />
-          </div>
-          <div class="fc-field">
-            <label for="fcBack">Mặt sau — Nghĩa tiếng Việt *</label>
-            <input id="fcBack" type="text" required placeholder="VD: mặc một chiếc áo khoác ấm" autocomplete="off" />
-          </div>
-          <div class="fc-field">
-            <label for="fcExample">Câu ví dụ (tuỳ chọn)</label>
-            <textarea id="fcExample" rows="2" placeholder="VD: I want to wear a warm jacket today."></textarea>
-          </div>
-          <div class="fc-field">
-            <label for="fcNote">Mẹo nhớ / Ghi chú (tuỳ chọn)</label>
-            <input id="fcNote" type="text" placeholder="VD: wear + quần áo; phân biệt cold và cool" autocomplete="off" />
-          </div>
-          <div class="fc-field">
-            <label for="fcTopic">Chủ đề (tuỳ chọn)</label>
-            <input id="fcTopic" type="text" placeholder="VD: Thời tiết, IT · Sự cố" autocomplete="off" />
-          </div>
-          <div class="fc-form-actions">
-            <button type="button" id="btnCancelFc">Huỷ</button>
-            <button type="submit" class="primary" id="btnSaveFc">Lưu thẻ</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <div class="modal-backdrop" id="progressModal">
     <div class="modal">
@@ -1492,8 +1268,7 @@
     let activeView = "translate";
     let FLASHCARDS = [];
     let fcQueue = [];
-    let fcStudyAll = false;
-    let fcTopicFilter = "";
+    let fcSessionActive = false;
     let fcFlipped = false;
     let fcRatingBusy = false;
     let fcClockOffset = 0;
@@ -1596,8 +1371,7 @@
       ITEMS = [];
       FLASHCARDS = [];
       fcQueue = [];
-      fcTopicFilter = "";
-      fcStudyAll = false;
+      fcSessionActive = false;
       fcFlipped = false;
       activeView = "translate";
       document.querySelectorAll(".filter-tab").forEach(t =>
@@ -2181,6 +1955,7 @@
       document.getElementById("viewFlashcards").style.display = activeView === "flashcards" ? "block" : "none";
       if (activeView === "flashcards") {
         flushPendingSaves();
+        fcSessionActive = false;
         loadFlashcards().catch(() => showToast("Lỗi khi tải flashcard!"));
       } else {
         loadItems(currentPage).catch(() => showToast("Lỗi khi tải bài dịch!"));
@@ -2206,6 +1981,13 @@
       return `${Math.round((days / 365) * 10) / 10} năm`;
     }
 
+    function formatDurationLeft(ms) {
+      if (ms < 60000) return "ít giây nữa";
+      if (ms < 3600000) return `${Math.max(1, Math.ceil(ms / 60000))} phút nữa`;
+      if (ms < 86400000) return `${Math.max(1, Math.ceil(ms / 3600000))} giờ nữa`;
+      return `${formatDaysLabel(Math.max(1, Math.ceil(ms / 86400000)))} nữa`;
+    }
+
     function previewInterval(card, rating) {
       const reps = Math.max(0, Number(card.reps) || 0);
       const ivl = Math.max(0, Number(card.interval_days) || 0);
@@ -2224,8 +2006,11 @@
       return formatDaysLabel(Math.max(ivl + 2, Math.round(ivl * ease * 1.3)));
     }
 
-    function getFilteredCards() {
-      return fcTopicFilter ? FLASHCARDS.filter(c => c.topic === fcTopicFilter) : FLASHCARDS;
+    function getDueCards() {
+      const now = fcNow();
+      return FLASHCARDS
+        .filter(c => (Number(c.due_at) || 0) <= now)
+        .sort((a, b) => (Number(a.due_at) || 0) - (Number(b.due_at) || 0) || a.id - b.id);
     }
 
     function updateFlashcardStats() {
@@ -2251,54 +2036,57 @@
       if (elTot) elTot.textContent = String(FLASHCARDS.length);
     }
 
-    function renderTopicOptions() {
-      const sel = document.getElementById("fcTopicFilter");
-      if (!sel) return;
-      const topics = [...new Set(FLASHCARDS.map(c => c.topic).filter(Boolean))].sort();
-      if (fcTopicFilter && !topics.includes(fcTopicFilter)) fcTopicFilter = "";
-      sel.innerHTML = `<option value="">Tất cả chủ đề</option>` +
-        topics.map(t => `<option value="${escapeHtml(t)}" ${t === fcTopicFilter ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
-    }
-
-    function rebuildFcQueue(resetStudyAll = false) {
-      if (resetStudyAll) fcStudyAll = false;
-      const now = fcNow();
-      const base = getFilteredCards();
-      const pool = fcStudyAll ? [...base] : base.filter(c => (Number(c.due_at) || 0) <= now);
-      pool.sort((a, b) => (Number(a.due_at) || 0) - (Number(b.due_at) || 0) || a.id - b.id);
-      fcQueue = pool.map(c => c.id);
+    function rebuildFcQueue() {
+      fcQueue = getDueCards().map(c => c.id);
       fcFlipped = false;
-      const btnAll = document.getElementById("btnStudyAll");
-      if (btnAll) {
-        btnAll.textContent = fcStudyAll ? "🎯 Chỉ ôn đến hạn" : "🔁 Ôn toàn bộ";
-      }
     }
 
     function renderFlashcardStage() {
       const stage = document.getElementById("fcStage");
       if (!stage) return;
-      const filtered = getFilteredCards();
 
-      if (!filtered.length) {
+      if (!FLASHCARDS.length) {
+        fcSessionActive = false;
         stage.innerHTML = `
           <div class="fc-done-box">
             <h3>Chưa có thẻ từ vựng nào</h3>
-            <p>Bấm <strong>➕ Thêm thẻ mới</strong> để lưu từ/cụm mới và ôn tập lặp lại ngắt quãng giống Anki.</p>
-            <button type="button" class="primary" data-fc-action="add">➕ Thêm thẻ đầu tiên</button>
+            <p>Các từ hoặc cụm từ bạn sai khi luyện dịch sẽ tự động được thêm vào đây để ôn tập theo lịch Anki.</p>
           </div>`;
         return;
       }
 
       // Drop stale IDs from queue
-      fcQueue = fcQueue.filter(id => filtered.some(c => c.id === id));
+      fcQueue = fcQueue.filter(id => FLASHCARDS.some(c => c.id === id));
+
+      if (!fcSessionActive) {
+        const dueCards = getDueCards();
+        if (dueCards.length > 0) {
+          stage.innerHTML = `
+            <div class="fc-done-box">
+              <h3>Có ${dueCards.length} thẻ đang chờ bạn ôn</h3>
+              <p>Chạm nút bên dưới để bắt đầu phiên ôn tập ngắt quãng.</p>
+              <button type="button" class="primary fc-start-btn" data-fc-action="start">▶ Bắt đầu ôn (${dueCards.length} thẻ)</button>
+            </div>`;
+        } else {
+          const nextDue = FLASHCARDS.reduce((min, c) => {
+            const t = Number(c.due_at) || 0;
+            return t < min ? t : min;
+          }, Infinity);
+          const waitText = Number.isFinite(nextDue)
+            ? `Thẻ tiếp theo sẽ đến hạn sau <strong>${formatDurationLeft(nextDue - fcNow())}</strong>.`
+            : "Quay lại sau khi có thẻ mới đến hạn nhé!";
+          stage.innerHTML = `
+            <div class="fc-done-box">
+              <h3>🎉 Hiện không có thẻ cần ôn</h3>
+              <p>${waitText}</p>
+            </div>`;
+        }
+        return;
+      }
 
       if (!fcQueue.length) {
-        stage.innerHTML = `
-          <div class="fc-done-box">
-            <h3>🎉 Xong hết thẻ cần ôn hôm nay!</h3>
-            <p>Tuyệt vời — bạn đã hoàn thành tất cả ${fcStudyAll ? "thẻ trong bộ" : "thẻ đến hạn"}${fcTopicFilter ? ` của chủ đề "${escapeHtml(fcTopicFilter)}"` : ""}.</p>
-            <button type="button" class="primary" data-fc-action="study-all">🔁 Ôn lại toàn bộ (${filtered.length} thẻ)</button>
-          </div>`;
+        fcSessionActive = false;
+        renderFlashcardStage();
         return;
       }
 
@@ -2315,13 +2103,11 @@
         <div class="fc-card-scene" data-fc-action="flip" title="Chạm hoặc bấm Space để lật thẻ">
           <div class="fc-card ${fcFlipped ? "is-flipped" : ""}" id="fcActiveCard">
             <div class="fc-face fc-face-front">
-              ${card.topic ? `<span class="fc-topic-pill">${escapeHtml(card.topic)}</span>` : ""}
               <div class="fc-front-text">${escapeHtml(card.front)}</div>
               <button type="button" class="btn-speak fc-speak-btn" data-speak="${escapeHtml(card.front)}" title="Nghe phát âm (UK Nam)">${SPEAK_BTN_LABEL}</button>
               <div class="fc-hint">Chạm vào thẻ (hoặc phím Space) để xem nghĩa</div>
             </div>
             <div class="fc-face fc-face-back">
-              ${card.topic ? `<span class="fc-topic-pill">${escapeHtml(card.topic)}</span>` : ""}
               <div class="fc-back-text">${escapeHtml(card.back)}</div>
               ${card.example ? `
                 <div class="fc-example-box">
@@ -2347,66 +2133,9 @@
       `;
     }
 
-    function renderDeckList() {
-      const listEl = document.getElementById("fcDeckList");
-      const titleEl = document.getElementById("fcListTitle");
-      if (!listEl || !titleEl) return;
-      const filtered = getFilteredCards();
-      const now = fcNow();
-      titleEl.textContent = `Danh sách thẻ (${filtered.length})`;
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:18px;">Không có thẻ nào.</div>`;
-        return;
-      }
-      listEl.innerHTML = filtered.map(c => {
-        const isDue = (Number(c.due_at) || 0) <= now;
-        const isNew = (Number(c.reps) || 0) === 0 && !c.last_rating;
-        const isMastered = (Number(c.interval_days) || 0) >= 7;
-        let tagCls = "fc-due-tag";
-        let tagText = "";
-        if (isNew) { tagCls += " is-new"; tagText = "Mới"; }
-        else if (isDue) { tagCls += " is-due"; tagText = "Đến hạn ôn"; }
-        else if (isMastered) {
-          tagCls += " is-mastered";
-          tagText = `Đã thuộc · còn ${formatDaysLabel(Math.max(1, Math.ceil((c.due_at - now) / 86400000)))}`;
-        } else {
-          const leftMs = c.due_at - now;
-          const leftText = leftMs < 3600000
-            ? `${Math.max(1, Math.ceil(leftMs / 60000))} phút`
-            : leftMs < 86400000
-              ? `${Math.max(1, Math.ceil(leftMs / 3600000))} giờ`
-              : formatDaysLabel(Math.max(1, Math.ceil(leftMs / 86400000)));
-          tagText = `Ôn sau ${leftText}`;
-        }
-        return `
-          <div class="fc-item" data-id="${c.id}">
-            <div class="fc-item-top">
-              <div>
-                <div class="fc-item-front">${escapeHtml(c.front)}</div>
-                <div class="fc-item-back">${escapeHtml(c.back)}</div>
-              </div>
-              <button type="button" class="btn-speak" data-speak="${escapeHtml(c.front)}" title="Nghe phát âm">🔊</button>
-            </div>
-            ${c.example ? `<div class="fc-item-ex">"${escapeHtml(c.example)}"</div>` : ""}
-            <div class="fc-item-meta">
-              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-                <span class="${tagCls}">${tagText}</span>
-                ${c.topic ? `<span class="fc-topic-pill">${escapeHtml(c.topic)}</span>` : ""}
-              </div>
-              <div class="fc-item-actions">
-                <button type="button" data-fc-edit="${c.id}" title="Sửa thẻ">✏️</button>
-                <button type="button" data-fc-del="${c.id}" title="Xoá thẻ">🗑</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
     function renderFlashcardsView() {
       updateFlashcardStats();
-      renderTopicOptions();
       renderFlashcardStage();
-      renderDeckList();
     }
 
     async function loadFlashcards(keepQueue = false) {
@@ -2419,7 +2148,10 @@
       const data = await res.json();
       if (data.serverNow) fcClockOffset = data.serverNow - Date.now();
       FLASHCARDS = data.cards || [];
-      if (!keepQueue) rebuildFcQueue(false);
+      if (!keepQueue) {
+        rebuildFcQueue();
+        if (!fcQueue.length) fcSessionActive = false;
+      }
       updateFlashcardStats();
       if (activeView === "flashcards") {
         renderFlashcardsView();
@@ -2447,7 +2179,6 @@
         if (idx >= 0) FLASHCARDS[idx] = data.card;
         fcQueue.shift();
         if (rating === "again") {
-          // Put right back near the end of the session so user drills it again
           const insertPos = Math.min(fcQueue.length, 2);
           fcQueue.splice(insertPos, 0, cardId);
           showToast("Đã xếp ôn lại thẻ này sau ít phút!");
@@ -2461,85 +2192,6 @@
         fcRatingBusy = false;
       }
     }
-
-    const flashcardModal = document.getElementById("flashcardModal");
-    function openFcModal(card = null) {
-      document.getElementById("fcModalTitle").textContent = card ? "✏️ Sửa thẻ từ vựng" : "➕ Thêm thẻ từ vựng";
-      document.getElementById("fcEditId").value = card ? String(card.id) : "";
-      document.getElementById("fcFront").value = card ? card.front : "";
-      document.getElementById("fcBack").value = card ? card.back : "";
-      document.getElementById("fcExample").value = card ? (card.example || "") : "";
-      document.getElementById("fcNote").value = card ? (card.note || "") : "";
-      document.getElementById("fcTopic").value = card ? (card.topic || "") : (fcTopicFilter || "");
-      flashcardModal.classList.add("open");
-      setTimeout(() => document.getElementById("fcFront").focus(), 50);
-    }
-
-    function closeFcModal() {
-      flashcardModal.classList.remove("open");
-    }
-
-    document.getElementById("btnAddCard").addEventListener("click", () => openFcModal(null));
-    document.getElementById("btnCloseFcModal").addEventListener("click", closeFcModal);
-    document.getElementById("btnCancelFc").addEventListener("click", closeFcModal);
-    flashcardModal.addEventListener("click", (e) => {
-      if (e.target === flashcardModal) closeFcModal();
-    });
-
-    document.getElementById("btnStudyAll").addEventListener("click", () => {
-      fcStudyAll = !fcStudyAll;
-      rebuildFcQueue(false);
-      renderFlashcardStage();
-    });
-
-    document.getElementById("fcTopicFilter").addEventListener("change", (e) => {
-      fcTopicFilter = e.target.value || "";
-      rebuildFcQueue(false);
-      renderFlashcardsView();
-    });
-
-    document.getElementById("fcForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const editId = document.getElementById("fcEditId").value.trim();
-      const payload = {
-        front: document.getElementById("fcFront").value.trim(),
-        back: document.getElementById("fcBack").value.trim(),
-        example: document.getElementById("fcExample").value.trim(),
-        note: document.getElementById("fcNote").value.trim(),
-        topic: document.getElementById("fcTopic").value.trim()
-      };
-      if (!payload.front || !payload.back) {
-        showToast("Vui lòng nhập từ tiếng Anh và nghĩa tiếng Việt!");
-        return;
-      }
-      const btn = document.getElementById("btnSaveFc");
-      btn.disabled = true;
-      try {
-        const res = await fetch(editId ? `/api/flashcards/${editId}` : "/api/flashcards", {
-          method: editId ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok || !data.card) throw new Error(data.error || "Không lưu được thẻ!");
-        if (editId) {
-          const i = FLASHCARDS.findIndex(c => c.id === Number(editId));
-          if (i >= 0) FLASHCARDS[i] = data.card;
-          showToast("Đã cập nhật thẻ từ vựng!");
-        } else {
-          FLASHCARDS.unshift(data.card);
-          fcQueue.unshift(data.card.id);
-          fcFlipped = false;
-          showToast("Đã thêm thẻ mới vào bộ ôn!");
-        }
-        closeFcModal();
-        renderFlashcardsView();
-      } catch (err) {
-        showToast(err.message || "Lỗi khi lưu thẻ!");
-      } finally {
-        btn.disabled = false;
-      }
-    });
 
     document.getElementById("fcStage").addEventListener("click", (e) => {
       const speakBtn = e.target.closest(".btn-speak");
@@ -2556,56 +2208,25 @@
       const actionEl = e.target.closest("[data-fc-action]");
       if (!actionEl) return;
       const action = actionEl.dataset.fcAction;
-      if (action === "flip") {
+      if (action === "start") {
+        rebuildFcQueue();
+        if (fcQueue.length) {
+          fcSessionActive = true;
+          renderFlashcardsView();
+        }
+      } else if (action === "flip") {
         fcFlipped = !fcFlipped;
         renderFlashcardStage();
-      } else if (action === "add") {
-        openFcModal(null);
-      } else if (action === "study-all") {
-        fcStudyAll = true;
-        rebuildFcQueue(false);
-        renderFlashcardStage();
-      }
-    });
-
-    document.getElementById("fcDeckList").addEventListener("click", async (e) => {
-      const speakBtn = e.target.closest(".btn-speak");
-      if (speakBtn) {
-        toggleSpeakUK(speakBtn, speakBtn.dataset.speak || "");
-        return;
-      }
-      const editBtn = e.target.closest("[data-fc-edit]");
-      if (editBtn) {
-        const id = Number(editBtn.dataset.fcEdit);
-        const card = FLASHCARDS.find(c => c.id === id);
-        if (card) openFcModal(card);
-        return;
-      }
-      const delBtn = e.target.closest("[data-fc-del]");
-      if (delBtn) {
-        const id = Number(delBtn.dataset.fcDel);
-        const card = FLASHCARDS.find(c => c.id === id);
-        if (!card || !window.confirm(`Xoá thẻ "${card.front}"?`)) return;
-        try {
-          const res = await fetch(`/api/flashcards/${id}`, { method: "DELETE" });
-          if (!res.ok) throw new Error("Không xoá được thẻ!");
-          FLASHCARDS = FLASHCARDS.filter(c => c.id !== id);
-          fcQueue = fcQueue.filter(q => q !== id);
-          renderFlashcardsView();
-          showToast("Đã xoá thẻ từ vựng.");
-        } catch (err) {
-          showToast(err.message || "Lỗi khi xoá thẻ!");
-        }
       }
     });
 
     // Keyboard shortcuts for Anki-style review on desktop
     document.addEventListener("keydown", (e) => {
       if (activeView !== "flashcards") return;
-      if (flashcardModal.classList.contains("open") || progressModal.classList.contains("open")) return;
+      if (progressModal.classList.contains("open")) return;
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (!fcQueue.length) return;
+      if (!fcSessionActive || !fcQueue.length) return;
       if (e.code === "Space") {
         e.preventDefault();
         fcFlipped = !fcFlipped;
