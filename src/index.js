@@ -280,6 +280,12 @@ function computeSm2Schedule(card, rating, now = Date.now()) {
   let lapses = Math.max(0, Number(card.lapses) || 0);
   let dueAt = now;
 
+  const goodDays = reps === 0
+    ? 1
+    : reps === 1
+      ? 6
+      : Math.max(intervalDays + 1, Math.round(intervalDays * ease));
+
   if (rating === "again") {
     reps = 0;
     lapses += 1;
@@ -291,21 +297,14 @@ function computeSm2Schedule(card, rating, now = Date.now()) {
       intervalDays = 0;
       dueAt = now + 10 * MINUTE_MS;
     } else {
-      intervalDays = Math.max(1, Math.round(intervalDays * 1.2));
+      const rawHard = Math.max(1, Math.round(intervalDays * 1.2));
+      intervalDays = goodDays > 1 ? Math.min(goodDays - 1, rawHard) : 1;
       ease = Math.max(1.3, Number((ease - 0.15).toFixed(2)));
       dueAt = now + intervalDays * DAY_MS;
     }
   } else if (rating === "good") {
-    if (reps === 0) {
-      reps = 1;
-      intervalDays = 1;
-    } else if (reps === 1) {
-      reps = 2;
-      intervalDays = 6;
-    } else {
-      reps += 1;
-      intervalDays = Math.max(intervalDays + 1, Math.round(intervalDays * ease));
-    }
+    reps = reps === 0 ? 1 : reps === 1 ? 2 : reps + 1;
+    intervalDays = goodDays;
     dueAt = now + intervalDays * DAY_MS;
   } else if (rating === "easy") {
     if (reps === 0) {
@@ -313,7 +312,7 @@ function computeSm2Schedule(card, rating, now = Date.now()) {
       intervalDays = 4;
     } else {
       reps += 1;
-      intervalDays = Math.max(intervalDays + 2, Math.round(intervalDays * ease * 1.3));
+      intervalDays = Math.max(goodDays + 2, Math.round(intervalDays * ease * 1.3));
     }
     ease = Math.min(3.2, Number((ease + 0.15).toFixed(2)));
     dueAt = now + intervalDays * DAY_MS;
