@@ -1441,21 +1441,14 @@
       showToast("Đã đăng xuất!");
     });
 
-    // --- Upgraded UK TTS Player (Streaming + Speed + Loop + Progress) ---
-    const SPEAK_BTN_LABEL = "🔊 Nghe (UK Nam)";
-    const TTS_URL_VERSION = "v2";
+    // --- Device Built-in TTS Player (Instant, Zero Loading Delay + Speed + Loop) ---
+    const SPEAK_BTN_LABEL = "🔊 Nghe";
 
     let ttsSpeed = Number(localStorage.getItem(TTS_SPEED_KEY)) || 1.0;
     if (!TTS_SPEEDS.includes(ttsSpeed)) ttsSpeed = 1.0;
     let ttsLoop = localStorage.getItem(TTS_LOOP_KEY) === "true";
 
-    const ttsAudio = new Audio();
-    ttsAudio.preload = "auto";
-    ttsAudio.playbackRate = ttsSpeed;
-    ttsAudio.loop = ttsLoop;
-
     let activeSpeakBtn = null;
-    let activeActionsEl = null;
     let speechSessionId = 0;
 
     function loadVoices() {
@@ -1468,29 +1461,27 @@
       window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
     }
 
-    function pickUKMaleVoice() {
+    function pickDeviceEnglishVoice() {
       const voices = loadVoices();
-      const ukVoices = voices.filter(v =>
-        /^en[-_]GB\b/i.test(v.lang || "") ||
-        /\b(UK|British|United Kingdom)\b/i.test(v.name || "")
-      );
-      if (!ukVoices.length) return null;
+      if (!voices.length) return null;
+      const enVoices = voices.filter(v => /^en([-_]|$)/i.test(v.lang || "") || /\b(English|UK|British|US|American)\b/i.test(v.name || ""));
+      if (!enVoices.length) return null;
 
       const score = (v) => {
         const name = (v.name || "").toLowerCase();
         let s = 0;
-        if (/^en[-_]GB$/i.test(v.lang || "")) s += 10;
-        if (/natural|neural|online|premium|enhanced/i.test(name)) s += 50;
-        if (/google uk english male/i.test(name)) s += 45;
-        if (/\b(ryan|daniel|arthur|oliver|george|alfie|thomas|malcolm|jamie|male)\b/i.test(name)) s += 40;
-        if (/\b(female|sonia|libby|serena|martha|kate|stephanie|hazel|susan|fiona|amy|emma)\b/i.test(name)) s -= 60;
+        if (/^en[-_]GB$/i.test(v.lang || "")) s += 20;
+        else if (/^en[-_]US$/i.test(v.lang || "")) s += 10;
+        if (v.localService) s += 15; // Prefer instant on-device voice
+        if (/natural|neural|premium|enhanced/i.test(name)) s += 25;
+        if (/google uk english male/i.test(name)) s += 20;
+        if (/\b(ryan|daniel|arthur|oliver|george|alfie|thomas|malcolm|jamie|male)\b/i.test(name)) s += 15;
         if (/\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester|superstar|wobble|whisper)\b/i.test(name)) s -= 150;
-        if (v.localService) s += 5;
         return s;
       };
 
-      ukVoices.sort((a, b) => score(b) - score(a));
-      return ukVoices[0];
+      enVoices.sort((a, b) => score(b) - score(a));
+      return enVoices[0];
     }
 
     function splitSentences(text) {
@@ -1518,66 +1509,29 @@
       });
     }
 
-    function updateActiveProgress() {
-      if (!activeActionsEl) return;
-      const wrap = activeActionsEl.querySelector(".tts-progress-wrap");
-      const fill = activeActionsEl.querySelector(".tts-progress-fill");
-      const timeEl = activeActionsEl.querySelector(".tts-time");
-      if (!wrap || !fill || !timeEl) return;
-
-      const cur = ttsAudio.currentTime || 0;
-      const dur = ttsAudio.duration;
-      if (Number.isFinite(dur) && dur > 0) {
-        wrap.classList.add("visible");
-        fill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
-        timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-      } else if (cur > 0) {
-        wrap.classList.add("visible");
-        timeEl.textContent = `${formatTime(cur)}`;
-      }
-    }
-
     function resetSpeakUi() {
       if (activeSpeakBtn) {
         activeSpeakBtn.classList.remove("speaking");
         activeSpeakBtn.textContent = activeSpeakBtn.dataset.idleLabel || SPEAK_BTN_LABEL;
       }
-      if (activeActionsEl) {
-        const wrap = activeActionsEl.querySelector(".tts-progress-wrap");
-        const fill = activeActionsEl.querySelector(".tts-progress-fill");
-        const timeEl = activeActionsEl.querySelector(".tts-time");
-        if (wrap) wrap.classList.remove("visible");
-        if (fill) fill.style.width = "0%";
-        if (timeEl) timeEl.textContent = "0:00";
-      }
       activeSpeakBtn = null;
-      activeActionsEl = null;
     }
 
     function stopSpeaking() {
       speechSessionId++;
-      ttsAudio.onplaying = null;
-      ttsAudio.ontimeupdate = null;
-      ttsAudio.onloadedmetadata = null;
-      ttsAudio.onended = null;
-      ttsAudio.onerror = null;
-      try {
-        ttsAudio.pause();
-        if (ttsAudio.readyState > 0) ttsAudio.currentTime = 0;
-      } catch { }
       if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
         window.speechSynthesis.cancel();
       }
       resetSpeakUi();
     }
 
-    function speakBrowserFallback(btn, text, sessionId) {
+    function speakWithDeviceVoice(btn, text, sessionId) {
       if (!("speechSynthesis" in window)) {
         resetSpeakUi();
-        showToast("Không thể phát giọng đọc lúc này.");
+        showToast("Thiết bị này không hỗ trợ đọc văn bản.");
         return;
       }
-      const voice = pickUKMaleVoice();
+      const voice = pickDeviceEnglishVoice();
       const sentences = splitSentences(text);
       btn.classList.add("speaking");
       btn.textContent = "⏹ Dừng";
@@ -1588,16 +1542,16 @@
 
       sentences.forEach((sentence, idx) => {
         const u = new SpeechSynthesisUtterance(sentence);
-        u.lang = "en-GB";
+        u.lang = voice?.lang || "en-GB";
         if (voice) u.voice = voice;
         u.rate = ttsSpeed;
-        u.pitch = 0.95;
+        u.pitch = 1.0;
 
         if (idx === sentences.length - 1) {
           u.onend = () => {
             if (sessionId !== speechSessionId) return;
             if (ttsLoop) {
-              speakBrowserFallback(btn, text, sessionId);
+              speakWithDeviceVoice(btn, text, sessionId);
             } else {
               resetSpeakUi();
             }
@@ -1624,61 +1578,10 @@
 
       const sessionId = ++speechSessionId;
       activeSpeakBtn = btn;
-      activeActionsEl = btn.closest(".fb-fix-actions");
       if (!btn.dataset.idleLabel) {
         btn.dataset.idleLabel = btn.textContent.trim();
       }
-      btn.classList.add("speaking");
-      btn.textContent = "⏳ Đang tải...";
-
-      const streamUrl = `${location.origin}/api/tts?v=${TTS_URL_VERSION}&text=${encodeURIComponent(clean)}`;
-
-      ttsAudio.playbackRate = ttsSpeed;
-      ttsAudio.loop = ttsLoop;
-
-      ttsAudio.onplaying = () => {
-        if (sessionId !== speechSessionId) return;
-        btn.textContent = "⏹ Dừng";
-        ttsAudio.playbackRate = ttsSpeed;
-        updateActiveProgress();
-      };
-      ttsAudio.onloadedmetadata = () => {
-        if (sessionId !== speechSessionId) return;
-        updateActiveProgress();
-      };
-      ttsAudio.ontimeupdate = () => {
-        if (sessionId !== speechSessionId) return;
-        updateActiveProgress();
-      };
-      ttsAudio.onended = () => {
-        if (sessionId !== speechSessionId) return;
-        resetSpeakUi();
-      };
-      ttsAudio.onerror = () => {
-        if (sessionId !== speechSessionId) return;
-        ttsAudio.onplaying = null;
-        ttsAudio.ontimeupdate = null;
-        ttsAudio.onloadedmetadata = null;
-        ttsAudio.onended = null;
-        ttsAudio.onerror = null;
-        showToast("Dùng giọng dự phòng của thiết bị.");
-        speakBrowserFallback(btn, clean, sessionId);
-      };
-
-      if (ttsAudio.src === streamUrl) {
-        try { ttsAudio.currentTime = 0; } catch { }
-      } else {
-        ttsAudio.src = streamUrl;
-      }
-
-      const playPromise = ttsAudio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch((err) => {
-          if (sessionId !== speechSessionId || err?.name === "AbortError") return;
-          showToast("Dùng giọng dự phòng của thiết bị.");
-          speakBrowserFallback(btn, clean, sessionId);
-        });
-      }
+      speakWithDeviceVoice(btn, clean, sessionId);
     }
 
     function extractFixText(rawLine) {
@@ -1724,13 +1627,9 @@
           if (fixText) {
             speakBtnHtml = `
               <div class="fb-fix-actions">
-                <button type="button" class="btn-speak" data-speak="${escapeHtml(fixText)}" title="Nghe đọc đoạn đã sửa (giọng Nam Anh - UK)">${SPEAK_BTN_LABEL}</button>
+                <button type="button" class="btn-speak" data-speak="${escapeHtml(fixText)}" title="Nghe đọc đoạn đã sửa (giọng thiết bị)">${SPEAK_BTN_LABEL}</button>
                 <button type="button" class="btn-tts-opt btn-tts-speed" title="Đổi tốc độ đọc">${ttsSpeed}x</button>
                 <button type="button" class="btn-tts-opt btn-tts-loop ${ttsLoop ? "active" : ""}" title="Lặp lại để luyện shadowing">🔁</button>
-                <div class="tts-progress-wrap">
-                  <div class="tts-progress-bar" title="Bấm để tua"><div class="tts-progress-fill"></div></div>
-                  <span class="tts-time">0:00</span>
-                </div>
               </div>`;
           }
         }
@@ -1955,7 +1854,6 @@
         const nextIdx = (TTS_SPEEDS.indexOf(ttsSpeed) + 1) % TTS_SPEEDS.length;
         ttsSpeed = TTS_SPEEDS[nextIdx];
         localStorage.setItem(TTS_SPEED_KEY, String(ttsSpeed));
-        ttsAudio.playbackRate = ttsSpeed;
         syncTtsOptionButtons();
         showToast(`Tốc độ đọc: ${ttsSpeed}x`);
         return;
@@ -1965,21 +1863,8 @@
       if (loopBtn) {
         ttsLoop = !ttsLoop;
         localStorage.setItem(TTS_LOOP_KEY, String(ttsLoop));
-        ttsAudio.loop = ttsLoop;
         syncTtsOptionButtons();
         showToast(ttsLoop ? "Đã bật lặp lại (Shadowing)" : "Đã tắt lặp lại");
-        return;
-      }
-
-      const progressBar = e.target.closest(".tts-progress-bar");
-      if (progressBar && activeActionsEl && activeActionsEl.contains(progressBar)) {
-        const dur = ttsAudio.duration;
-        if (Number.isFinite(dur) && dur > 0) {
-          const rect = progressBar.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-          ttsAudio.currentTime = ratio * dur;
-          updateActiveProgress();
-        }
         return;
       }
 
@@ -2306,7 +2191,7 @@
           <div class="fc-card ${fcFlipped ? "is-flipped" : ""}" id="fcActiveCard">
             <div class="fc-face fc-face-front">
               <div class="fc-front-text">${escapeHtml(card.front)}</div>
-              <button type="button" class="btn-speak fc-speak-btn" data-speak="${escapeHtml(card.front)}" title="Nghe phát âm (UK Nam)">${SPEAK_BTN_LABEL}</button>
+              <button type="button" class="btn-speak fc-speak-btn" data-speak="${escapeHtml(card.front)}" title="Nghe phát âm (giọng thiết bị)">${SPEAK_BTN_LABEL}</button>
               <div class="fc-hint">Chạm vào thẻ (hoặc phím Space) để xem nghĩa</div>
             </div>
             <div class="fc-face fc-face-back">
@@ -2315,7 +2200,7 @@
                 <div class="fc-example-box">
                   ${escapeHtml(card.example)}
                   <div style="margin-top:6px;">
-                    <button type="button" class="btn-speak fc-speak-btn" data-speak="${escapeHtml(card.example)}" title="Nghe câu ví dụ (UK Nam)">🔊 Nghe ví dụ</button>
+                    <button type="button" class="btn-speak fc-speak-btn" data-speak="${escapeHtml(card.example)}" title="Nghe câu ví dụ (giọng thiết bị)">🔊 Nghe ví dụ</button>
                   </div>
                 </div>` : ""}
               ${card.note ? `<div class="fc-note-text">💡 ${escapeHtml(card.note)}</div>` : ""}
