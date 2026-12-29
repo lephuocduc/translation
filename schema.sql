@@ -30,9 +30,31 @@ CREATE TABLE IF NOT EXISTS flashcards (
   lapses INTEGER NOT NULL DEFAULT 0,
   due_at INTEGER NOT NULL DEFAULT 0,
   last_rating TEXT NOT NULL DEFAULT '',
+  stability REAL NOT NULL DEFAULT 0,
+  difficulty REAL NOT NULL DEFAULT 0,
+  last_review_at INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL DEFAULT 'new',
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_flashcards_user_due ON flashcards (user_email, due_at ASC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_flashcards_user_front ON flashcards (user_email, LOWER(TRIM(front)));
+
+CREATE TABLE IF NOT EXISTS flashcard_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  card_id INTEGER NOT NULL,
+  user_email TEXT NOT NULL,
+  rating TEXT NOT NULL,
+  elapsed_days REAL NOT NULL DEFAULT 0,
+  retrievability REAL NOT NULL DEFAULT 1,
+  state_before TEXT NOT NULL DEFAULT 'new',
+  stability_before REAL NOT NULL DEFAULT 0,
+  difficulty_before REAL NOT NULL DEFAULT 0,
+  stability_after REAL NOT NULL DEFAULT 0,
+  difficulty_after REAL NOT NULL DEFAULT 0,
+  scheduled_days INTEGER NOT NULL DEFAULT 0,
+  reviewed_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_fc_reviews_user_time ON flashcard_reviews (user_email, reviewed_at DESC);

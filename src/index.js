@@ -279,53 +279,203 @@ function redirectWithCookies(location, cookies = []) {
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function computeSm2Schedule(card, rating, now = Date.now()) {
-  let reps = Math.max(0, Number(card.reps) || 0);
-  let intervalDays = Math.max(0, Number(card.interval_days) || 0);
-  let ease = Number(card.ease);
-  if (!Number.isFinite(ease) || ease < 1.3) ease = 2.5;
-  let lapses = Math.max(0, Number(card.lapses) || 0);
-  let dueAt = now;
+// Official FSRS-5 default weights (w0..w18) from open-spaced-repetition/awesome-fsrs
+const FSRS5_DEFAULT_WEIGHTS = [
+  0.40255, 1.18385, 3.173, 15.69105,
+  7.1949, 0.5345, 1.4604, 0.0046,
+  1.54575, 0.1192, 1.01925,
+  1.9395, 0.11, 0.29605, 2.2698,
+  0.2315, 2.9898,
+  0.51655, 0.6621
+];
+const FSRS_DECAY = -0.5;
+const FSRS_FACTOR = 19 / 81; // Ensures R(S, S) = 0.9
+const DEFAULT_DESIRED_RETENTION = 0.9;
+const FSRS_MAX_INTERVAL_DAYS = 36500;
+const FSRS_GRADE_MAP = { again: 1, hard: 2, good: 3, easy: 4 };
 
-  const goodDays = reps === 0
-    ? 1
-    : reps === 1
-      ? 6
-      : Math.max(intervalDays + 1, Math.round(intervalDays * ease));
+function fsrsClamp(val, min, max) {
+  return Math.min(max, Math.max(min, val));
+}
 
-  if (rating === "again") {
-    reps = 0;
-    lapses += 1;
-    ease = Math.max(1.3, Number((ease - 0.2).toFixed(2)));
-    intervalDays = 0;
-    dueAt = now + MINUTE_MS;
-  } else if (rating === "hard") {
-    if (reps === 0) {
-      intervalDays = 0;
-      dueAt = now + 10 * MINUTE_MS;
+function fsrsClampRetention(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return DEFAULT_DESIRED_RETENTION;
+  return fsrsClamp(n, 0.7, 0.97);
+}
+
+function fsrsRetrievability(elapsedDays, stability) {
+  if (!Number.isFinite(stability) || stability <= 0) return 0;
+  const t = Math.max(0, Number(elapsedDays) || 0);
+  return Math.pow(1 + FSRS_FACTOR * (t / stability), FSRS_DECAY);
+}
+
+function fsrsNextInterval(stability, desiredRetention = DEFAULT_DESIRED_RETENTION) {
+  const r = fsrsClampRetention(desiredRetention);
+  const s = Math.max(0.1, Number(stability) || 0.1);
+  const raw = (s / FSRS_FACTOR) * (Math.pow(r, 1 / FSRS_DECAY) - 1);
+  return fsrsClamp(Math.round(raw), 1, FSRS_MAX_INTERVAL_DAYS);
+}
+
+function fsrsInitStability(g, w = FSRS5_DEFAULT_WEIGHTS) {
+  return Math.max(0.1, w[g - 1]);
+}
+
+function fsrsInitDifficulty(g, w = FSRS5_DEFAULT_WEIGHTS) {
+  return fsrsClamp(w[4] - Math.exp(w[5] * (g - 1)) + 1, 1, 10);
+}
+
+function fsrsNextDifficulty(d, g, w = FSRS5_DEFAULT_WEIGHTS) {
+  const d0Easy = w[4] - Math.exp(w[5] * 3) + 1; // Unclamped target per FSRS-5 spec
+  const deltaD = -w[6] * (g - 3);
+  const dPrime = d + deltaD * ((10 - d) / 9);
+  return fsrsClamp(w[7] * d0Easy + (1 - w[7]) * dPrime, 1, 10);
+}
+
+function fsrsShortTermStability(s, g, w = FSRS5_DEFAULT_WEIGHTS) {
+  return Math.max(0.1, s * Math.exp(w[17] * (g - 3 + w[18])));
+}
+
+function fsrsNextRecallStability(d, s, r, g, w = FSRS5_DEFAULT_WEIGHTS) {
+  const hardPenalty = g === 2 ? w[15] : 1;
+  const easyBonus = g === 4 ? w[16] : 1;
+  const inc = 1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp(w[10] * (1 - r)) - 1) * hardPenalty * easyBonus;
+  return Math.max(0.1, s * Math.max(1, inc));
+}
+
+function fsrsNextForgetStability(d, s, r, w = FSRS5_DEFAULT_WEIGHTS) {
+  const next = w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - r));
+  return Math.max(0.1, Math.min(s, next));
+}
+
+function fsrsCardState(card, now = Date.now()) {
+  const rawState = String(card?.state || "").trim().toLowerCase();
+  const lastRating = String(card?.last_rating || "").trim();
+  const reps = Math.max(0, Number(card?.reps) || 0);
+  const ivl = Math.max(0, Number(card?.interval_days) || 0);
+  let stability = Number(card?.stability) || 0;
+  let difficulty = Number(card?.difficulty) || 0;
+  let lastReviewAt = Number(card?.last_review_at) || 0;
+  let state = ["new", "learning", "review", "relearning"].includes(rawState) ? rawState : "new";
+
+  // Backward-compatible inference for any unmigrated SM-2 card row
+  if (state === "new" && lastRating) {
+    if (reps >= 1) {
+      state = "review";
+      stability = Math.max(0.4, ivl > 0 ? ivl : 1);
+      const ease = Number.isFinite(Number(card?.ease)) ? Number(card.ease) : 2.5;
+      difficulty = fsrsClamp(5 - (ease - 2.5) * 4, 1, 10);
+      lastReviewAt = (Number(card?.due_at) || 0) > 0 ? Math.max(0, Number(card.due_at) - stability * DAY_MS) : now;
     } else {
-      const rawHard = Math.max(1, Math.round(intervalDays * 1.2));
-      intervalDays = goodDays > 1 ? Math.min(goodDays - 1, rawHard) : 1;
-      ease = Math.max(1.3, Number((ease - 0.15).toFixed(2)));
-      dueAt = now + intervalDays * DAY_MS;
+      state = "learning";
+      stability = lastRating === "hard" ? FSRS5_DEFAULT_WEIGHTS[1] : FSRS5_DEFAULT_WEIGHTS[0];
+      difficulty = fsrsInitDifficulty(FSRS_GRADE_MAP[lastRating] || 2);
+      lastReviewAt = (Number(card?.due_at) || 0) > 600000 ? Number(card.due_at) - 600000 : now;
     }
-  } else if (rating === "good") {
-    reps = reps === 0 ? 1 : reps === 1 ? 2 : reps + 1;
-    intervalDays = goodDays;
-    dueAt = now + intervalDays * DAY_MS;
-  } else if (rating === "easy") {
-    if (reps === 0) {
-      reps = 1;
-      intervalDays = 4;
-    } else {
-      reps += 1;
-      intervalDays = Math.max(goodDays + 2, Math.round(intervalDays * ease * 1.3));
-    }
-    ease = Math.min(3.2, Number((ease + 0.15).toFixed(2)));
-    dueAt = now + intervalDays * DAY_MS;
   }
 
-  return { reps, interval_days: intervalDays, ease, lapses, due_at: dueAt, last_rating: rating };
+  if (state !== "new" && stability <= 0) stability = Math.max(0.4, ivl > 0 ? ivl : 1);
+  if (state !== "new" && (difficulty < 1 || difficulty > 10)) difficulty = fsrsInitDifficulty(3);
+  const elapsedDays = state === "new" || lastReviewAt <= 0 ? 0 : Math.max(0, (now - lastReviewAt) / DAY_MS);
+  const retrievability = state === "new" ? 1 : fsrsRetrievability(elapsedDays, stability);
+  return { state, stability, difficulty, lastReviewAt, elapsedDays, retrievability };
+}
+
+function fsrsProjectRating(card, rating, now = Date.now(), desiredRetention = DEFAULT_DESIRED_RETENTION, w = FSRS5_DEFAULT_WEIGHTS) {
+  const g = FSRS_GRADE_MAP[rating] || 3;
+  const retention = fsrsClampRetention(desiredRetention);
+  const cur = fsrsCardState(card, now);
+
+  if (cur.state === "new") {
+    const s = fsrsInitStability(g, w);
+    const d = fsrsInitDifficulty(g, w);
+    if (rating === "again") return { state: "learning", stability: s, difficulty: d, days: 0, dueOffsetMs: MINUTE_MS, cur };
+    if (rating === "hard") return { state: "learning", stability: s, difficulty: d, days: 0, dueOffsetMs: 10 * MINUTE_MS, cur };
+    const days = fsrsNextInterval(s, retention);
+    return { state: "review", stability: s, difficulty: d, days, dueOffsetMs: days * DAY_MS, cur };
+  }
+
+  const sameDay = cur.elapsedDays < 1;
+  const d = fsrsNextDifficulty(cur.difficulty, g, w);
+
+  if (rating === "again") {
+    // FSRS keeps memory foundation instead of resetting S to 0
+    const s = sameDay
+      ? Math.max(0.1, Math.min(cur.stability, fsrsShortTermStability(cur.stability, 1, w)))
+      : fsrsNextForgetStability(cur.difficulty, cur.stability, cur.retrievability, w);
+    return { state: "relearning", stability: s, difficulty: d, days: 0, dueOffsetMs: MINUTE_MS, cur };
+  }
+
+  const s = sameDay
+    ? fsrsShortTermStability(cur.stability, g, w)
+    : fsrsNextRecallStability(cur.difficulty, cur.stability, cur.retrievability, g, w);
+
+  if (rating === "hard" && (cur.state === "learning" || cur.state === "relearning") && (Number(card?.interval_days) || 0) <= 0) {
+    return { state: cur.state, stability: s, difficulty: d, days: 0, dueOffsetMs: 10 * MINUTE_MS, cur };
+  }
+
+  const days = fsrsNextInterval(s, retention);
+  return { state: "review", stability: s, difficulty: d, days, dueOffsetMs: days * DAY_MS, cur };
+}
+
+function fsrsPreviewAll(card, now = Date.now(), desiredRetention = DEFAULT_DESIRED_RETENTION, w = FSRS5_DEFAULT_WEIGHTS) {
+  const again = fsrsProjectRating(card, "again", now, desiredRetention, w);
+  const hard = fsrsProjectRating(card, "hard", now, desiredRetention, w);
+  const good = fsrsProjectRating(card, "good", now, desiredRetention, w);
+  const easy = fsrsProjectRating(card, "easy", now, desiredRetention, w);
+
+  // Enforce strict monotonicity: Again < Hard < Good < Easy
+  if (good.days > 0) {
+    if (hard.days > 0) {
+      if (hard.days >= good.days) {
+        if (good.days > 1) {
+          hard.days = good.days - 1;
+        } else {
+          hard.days = 1;
+          good.days = 2;
+        }
+        hard.dueOffsetMs = hard.days * DAY_MS;
+        good.dueOffsetMs = good.days * DAY_MS;
+      }
+    }
+    if (easy.days <= good.days) {
+      easy.days = good.days + 1;
+      easy.dueOffsetMs = easy.days * DAY_MS;
+    }
+  }
+  return { again, hard, good, easy };
+}
+
+function computeFsrs5Schedule(card, rating, now = Date.now(), desiredRetention = DEFAULT_DESIRED_RETENTION) {
+  const all = fsrsPreviewAll(card, now, desiredRetention);
+  const chosen = all[rating] || all.good;
+  const prevReps = Math.max(0, Number(card?.reps) || 0);
+  const prevLapses = Math.max(0, Number(card?.lapses) || 0);
+
+  // Keep SM-2 columns synced for compatibility with stats/exports
+  const reps = rating === "again" ? 0 : chosen.state === "review" ? prevReps + 1 : prevReps;
+  const lapses = rating === "again" ? prevLapses + 1 : prevLapses;
+  const ease = Number(fsrsClamp(3.1 - (chosen.difficulty - 1) * 0.2, 1.3, 3.2).toFixed(2));
+
+  return {
+    reps,
+    interval_days: chosen.days,
+    ease,
+    lapses,
+    due_at: now + chosen.dueOffsetMs,
+    last_rating: rating,
+    stability: Number(chosen.stability.toFixed(4)),
+    difficulty: Number(chosen.difficulty.toFixed(4)),
+    last_review_at: now,
+    state: chosen.state,
+    _meta: {
+      elapsed_days: Number(chosen.cur.elapsedDays.toFixed(4)),
+      retrievability: Number(chosen.cur.retrievability.toFixed(4)),
+      state_before: chosen.cur.state,
+      stability_before: Number(chosen.cur.stability.toFixed(4)),
+      difficulty_before: Number(chosen.cur.difficulty.toFixed(4))
+    }
+  };
 }
 
 function buildFlashcardStats(cards, now = Date.now()) {
@@ -335,7 +485,7 @@ function buildFlashcardStats(cards, now = Date.now()) {
   let masteredCount = 0;
   for (const c of cards) {
     if ((Number(c.due_at) || 0) <= now) due += 1;
-    if ((Number(c.reps) || 0) === 0 && !c.last_rating) newCount += 1;
+    if ((c.state === "new" || !c.state) && (Number(c.reps) || 0) === 0 && !c.last_rating) newCount += 1;
     else if ((Number(c.interval_days) || 0) >= 7) masteredCount += 1;
     else learningCount += 1;
   }
@@ -560,16 +710,30 @@ export default {
         return json({ content: row?.content || "" });
       }
 
+      const FC_COLS = "id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating, stability, difficulty, last_review_at, state";
+
       // GET /api/flashcards
       if (request.method === "GET" && pathname === "/api/flashcards") {
-        const { results } = await env.DB.prepare(
-          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
-           FROM flashcards
-           WHERE user_email = ?
-           ORDER BY due_at ASC, id DESC`
-        ).bind(currentUser.email).all();
-        const cards = results || [];
-        return json({ cards, stats: buildFlashcardStats(cards), serverNow: Date.now() });
+        const [cardsRes, revRes] = await env.DB.batch([
+          env.DB.prepare(
+            `SELECT ${FC_COLS}
+             FROM flashcards
+             WHERE user_email = ?
+             ORDER BY due_at ASC, id DESC`
+          ).bind(currentUser.email),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS cnt FROM flashcard_reviews WHERE user_email = ?"
+          ).bind(currentUser.email)
+        ]);
+        const cards = cardsRes.results || [];
+        const reviewCount = revRes.results?.[0]?.cnt || 0;
+        return json({
+          cards,
+          stats: { ...buildFlashcardStats(cards), reviewCount },
+          algorithm: "FSRS-5",
+          defaultRetention: DEFAULT_DESIRED_RETENTION,
+          serverNow: Date.now()
+        });
       }
 
       // POST /api/flashcards
@@ -584,19 +748,17 @@ export default {
           return json({ ok: false, error: "Vui lòng nhập cả từ tiếng Anh và nghĩa tiếng Việt." }, 400);
         }
         const dup = await env.DB.prepare(
-          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
-           FROM flashcards WHERE user_email = ? AND LOWER(TRIM(front)) = LOWER(?)`
+          `SELECT ${FC_COLS} FROM flashcards WHERE user_email = ? AND LOWER(TRIM(front)) = LOWER(?)`
         ).bind(currentUser.email, front).first();
         if (dup) {
           return json({ ok: false, error: "Thẻ từ vựng này đã tồn tại.", duplicate: true, card: dup }, 409);
         }
         const res = await env.DB.prepare(
-          `INSERT INTO flashcards (user_email, front, back, example, note, topic, due_at)
-           VALUES (?, ?, ?, ?, ?, ?, 0)`
+          `INSERT INTO flashcards (user_email, front, back, example, note, topic, due_at, state, stability, difficulty, last_review_at)
+           VALUES (?, ?, ?, ?, ?, ?, 0, 'new', 0, 0, 0)`
         ).bind(currentUser.email, front, back, example, note, topic).run();
         const card = await env.DB.prepare(
-          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
-           FROM flashcards WHERE id = ? AND user_email = ?`
+          `SELECT ${FC_COLS} FROM flashcards WHERE id = ? AND user_email = ?`
         ).bind(res.meta?.last_row_id, currentUser.email).first();
         return json({ ok: true, card }, 201);
       }
@@ -610,29 +772,56 @@ export default {
         if (!["again", "hard", "good", "easy"].includes(rating)) {
           return json({ ok: false, error: "Đánh giá không hợp lệ." }, 400);
         }
+        const retention = fsrsClampRetention(body.retention);
         const card = await env.DB.prepare(
-          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
-           FROM flashcards WHERE id = ? AND user_email = ?`
+          `SELECT ${FC_COLS} FROM flashcards WHERE id = ? AND user_email = ?`
         ).bind(id, currentUser.email).first();
         if (!card) {
           return json({ ok: false, error: "Không tìm thấy thẻ từ vựng." }, 404);
         }
-        const next = computeSm2Schedule(card, rating, Date.now());
-        await env.DB.prepare(
-          `UPDATE flashcards
-           SET reps = ?, interval_days = ?, ease = ?, lapses = ?, due_at = ?, last_rating = ?, updated_at = CURRENT_TIMESTAMP
-           WHERE id = ? AND user_email = ?`
-        ).bind(
-          next.reps,
-          next.interval_days,
-          next.ease,
-          next.lapses,
-          next.due_at,
-          next.last_rating,
-          id,
-          currentUser.email
-        ).run();
-        return json({ ok: true, card: { ...card, ...next }, serverNow: Date.now() });
+        const now = Date.now();
+        const next = computeFsrs5Schedule(card, rating, now, retention);
+        const { _meta, ...nextCard } = next;
+        await env.DB.batch([
+          env.DB.prepare(
+            `UPDATE flashcards
+             SET reps = ?, interval_days = ?, ease = ?, lapses = ?, due_at = ?, last_rating = ?,
+                 stability = ?, difficulty = ?, last_review_at = ?, state = ?, updated_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND user_email = ?`
+          ).bind(
+            nextCard.reps,
+            nextCard.interval_days,
+            nextCard.ease,
+            nextCard.lapses,
+            nextCard.due_at,
+            nextCard.last_rating,
+            nextCard.stability,
+            nextCard.difficulty,
+            nextCard.last_review_at,
+            nextCard.state,
+            id,
+            currentUser.email
+          ),
+          env.DB.prepare(
+            `INSERT INTO flashcard_reviews
+               (card_id, user_email, rating, elapsed_days, retrievability, state_before, stability_before, difficulty_before, stability_after, difficulty_after, scheduled_days, reviewed_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ).bind(
+            id,
+            currentUser.email,
+            rating,
+            _meta.elapsed_days,
+            _meta.retrievability,
+            _meta.state_before,
+            _meta.stability_before,
+            _meta.difficulty_before,
+            nextCard.stability,
+            nextCard.difficulty,
+            nextCard.interval_days,
+            now
+          )
+        ]);
+        return json({ ok: true, card: { ...card, ...nextCard }, serverNow: now });
       }
 
       // PUT or DELETE /api/flashcards/:id
@@ -663,8 +852,7 @@ export default {
           return json({ ok: false, error: "Không tìm thấy thẻ từ vựng." }, 404);
         }
         const card = await env.DB.prepare(
-          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
-           FROM flashcards WHERE id = ? AND user_email = ?`
+          `SELECT ${FC_COLS} FROM flashcards WHERE id = ? AND user_email = ?`
         ).bind(id, currentUser.email).first();
         return json({ ok: true, card });
       }
