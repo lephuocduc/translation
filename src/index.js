@@ -575,13 +575,20 @@ export default {
       // POST /api/flashcards
       if (request.method === "POST" && pathname === "/api/flashcards") {
         const body = await request.json().catch(() => ({}));
-        const front = String(body.front || "").trim();
+        const front = String(body.front || "").trim().replace(/\s+/g, " ");
         const back = String(body.back || "").trim();
         const example = String(body.example || "").trim();
         const note = String(body.note || "").trim();
         const topic = String(body.topic || "").trim();
         if (!front || !back) {
           return json({ ok: false, error: "Vui lòng nhập cả từ tiếng Anh và nghĩa tiếng Việt." }, 400);
+        }
+        const dup = await env.DB.prepare(
+          `SELECT id, front, back, example, note, topic, reps, interval_days, ease, lapses, due_at, last_rating
+           FROM flashcards WHERE user_email = ? AND LOWER(TRIM(front)) = LOWER(?)`
+        ).bind(currentUser.email, front).first();
+        if (dup) {
+          return json({ ok: false, error: "Thẻ từ vựng này đã tồn tại.", duplicate: true, card: dup }, 409);
         }
         const res = await env.DB.prepare(
           `INSERT INTO flashcards (user_email, front, back, example, note, topic, due_at)
@@ -633,13 +640,19 @@ export default {
       if (fcMatch && request.method === "PUT") {
         const id = Number(fcMatch[1]);
         const body = await request.json().catch(() => ({}));
-        const front = String(body.front || "").trim();
+        const front = String(body.front || "").trim().replace(/\s+/g, " ");
         const back = String(body.back || "").trim();
         const example = String(body.example || "").trim();
         const note = String(body.note || "").trim();
         const topic = String(body.topic || "").trim();
         if (!front || !back) {
           return json({ ok: false, error: "Vui lòng nhập cả từ tiếng Anh và nghĩa tiếng Việt." }, 400);
+        }
+        const dup = await env.DB.prepare(
+          `SELECT id FROM flashcards WHERE user_email = ? AND LOWER(TRIM(front)) = LOWER(?) AND id != ?`
+        ).bind(currentUser.email, front, id).first();
+        if (dup) {
+          return json({ ok: false, error: "Đã có thẻ khác trùng từ tiếng Anh này.", duplicate: true }, 409);
         }
         const res = await env.DB.prepare(
           `UPDATE flashcards

@@ -35,3 +35,4 @@ CREATE TABLE IF NOT EXISTS flashcards (
 );
 
 CREATE INDEX IF NOT EXISTS idx_flashcards_user_due ON flashcards (user_email, due_at ASC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_flashcards_user_front ON flashcards (user_email, LOWER(TRIM(front)));

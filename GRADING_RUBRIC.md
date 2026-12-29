@@ -716,7 +716,10 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
 7. **Cập nhật Vòng đời Điểm yếu (Mục 3):** chỉ cộng `+1` nếu có `Active-Test`; tốt nghiệp lên `🟢` hoặc nâng lên `🔴 (0/3)` theo đúng quy tắc.
 8. **Soạn `items.feedback`** đúng chuẩn UI Highlighting (Mục 8D) + sạch TTS (Mục 8E) rồi ghi vào D1.
 9. **Cập nhật `notes.content`** theo đúng Mẫu chuẩn bên dưới (bao gồm chủ đề & từ mới đã nạp ở Mục 5) rồi ghi vào D1.
-10. **Tự động cập nhật bảng `flashcards` trên D1 (không dùng chủ đề):** sau mỗi lần chấm bài, nếu học viên **dùng sai, dịch sát chữ, quên hoặc viết sai chính tả từ/cụm từ nào** thì tự động `INSERT` vào `flashcards` của đúng `user_email` (kiểm tra không trùng `LOWER(front)`, để trống `topic = ''`, kèm nghĩa tiếng Việt `back`, câu ví dụ sạch TTS `example`, và mẹo nhớ ngắn `note`; `due_at = 0` để hiện nút **Bắt đầu ôn** ngay).
+10. **Tự động cập nhật bảng `flashcards` trên D1 (không dùng chủ đề):** sau mỗi lần chấm bài, nếu học viên **dùng sai, dịch sát chữ, quên hoặc viết sai chính tả từ/cụm từ nào** (không thêm lỗi dấu câu thuần túy như thiếu dấu cách/viết hoa sau `,`, không thêm từ đã làm đúng):
+    - Chuẩn hóa `front` (gộp khoảng trắng thừa, ngắn gọn `1 từ` hoặc cụm `2–5 từ`), để trống `topic = ''`, kèm nghĩa tiếng Việt gọn `back`, câu ví dụ sạch TTS `example` (không `/`, `[...]`, tiếng Việt), và mẹo nhớ ngắn `note`.
+    - **Nếu chưa có** (kiểm tra trùng không phân biệt hoa/thường `LOWER(TRIM(front))` — D1 đã khóa bằng unique index `idx_flashcards_user_front`): `INSERT` mới với `due_at = 0` để hiện nút **Bắt đầu ôn** ngay.
+    - **Nếu đã có nhưng học viên tái phạm trong bài dịch mới:** `UPDATE` đưa thẻ về cần ôn lại ngay (`reps = 0`, `interval_days = 0`, `ease = MAX(1.3, ROUND(ease - 0.15, 2))`, `lapses = lapses + 1`, `due_at = 0`, `last_rating = 'again'`, cập nhật `example`/`note` nếu cần) thay vì bỏ qua khi thẻ đang hẹn nhiều ngày sau.
 11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
