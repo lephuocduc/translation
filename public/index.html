@@ -596,12 +596,20 @@
       text-decoration: underline;
     }
 
+    .save-status.locked {
+      color: #b45309;
+    }
+
     [data-theme="dark"] .save-status.saved {
       color: #4ade80;
     }
 
     [data-theme="dark"] .save-status.error {
       color: #f87171;
+    }
+
+    [data-theme="dark"] .save-status.locked {
+      color: #fbbf24;
     }
 
     .num-cell-inner {
@@ -1484,7 +1492,7 @@
     function resetSpeakUi() {
       if (activeSpeakBtn) {
         activeSpeakBtn.classList.remove("speaking");
-        activeSpeakBtn.textContent = SPEAK_BTN_LABEL;
+        activeSpeakBtn.textContent = activeSpeakBtn.dataset.idleLabel || SPEAK_BTN_LABEL;
       }
       if (activeActionsEl) {
         const wrap = activeActionsEl.querySelector(".tts-progress-wrap");
@@ -1569,6 +1577,9 @@
       const sessionId = ++speechSessionId;
       activeSpeakBtn = btn;
       activeActionsEl = btn.closest(".fb-fix-actions");
+      if (!btn.dataset.idleLabel) {
+        btn.dataset.idleLabel = btn.textContent.trim();
+      }
       btn.classList.add("speaking");
       btn.textContent = "⏳ Đang tải...";
 
@@ -1727,10 +1738,19 @@
           throw new Error("Cần nhập mã PIN");
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({}));
+        if (data && data.changes === 0) {
+          dirtyItems.delete(num);
+          clearTimeout(saveTimers.get(num));
+          saveTimers.delete(num);
+          setSaveStatus(num, "locked", "Bài đã chấm — bấm Làm mới");
+          showToast("Bài này đã được chấm hoặc khóa — hãy bấm Làm mới để xem!");
+          return;
+        }
         if (dirtyItems.get(num) === en) {
           dirtyItems.delete(num);
+          setSaveStatus(num, "saved", "Đã lưu ✓");
         }
-        setSaveStatus(num, "saved", "Đã lưu ✓");
       }).catch(() => {
         setSaveStatus(num, "error", "Lỗi lưu — bấm thử lại");
       }).finally(() => {
@@ -2232,6 +2252,7 @@
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (!fcSessionActive || !fcQueue.length) return;
       if (e.code === "Space") {
+        if (tag === "BUTTON") return;
         e.preventDefault();
         fcFlipped = !fcFlipped;
         renderFlashcardStage();
@@ -2240,6 +2261,15 @@
         rateCurrentCard(map[e.key]);
       }
     });
+
+    // Keep flashcard due badge and waiting-screen countdown fresh (no network call)
+    setInterval(() => {
+      if (!currentUser || !FLASHCARDS.length) return;
+      updateFlashcardStats();
+      if (activeView === "flashcards" && !fcSessionActive) {
+        renderFlashcardStage();
+      }
+    }, 15000);
 
     // Save pending edits when switching apps / closing tab
     document.addEventListener("visibilitychange", () => {

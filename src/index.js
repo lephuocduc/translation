@@ -174,7 +174,14 @@ function getCookie(request, name) {
     const idx = part.indexOf("=");
     if (idx === -1) continue;
     const key = part.slice(0, idx).trim();
-    if (key === name) return decodeURIComponent(part.slice(idx + 1).trim());
+    if (key === name) {
+      const rawVal = part.slice(idx + 1).trim();
+      try {
+        return decodeURIComponent(rawVal);
+      } catch {
+        return rawVal;
+      }
+    }
   }
   return "";
 }
@@ -531,7 +538,10 @@ export default {
       const itemMatch = pathname.match(/^\/api\/items\/(\d+)$/);
       if (request.method === "PUT" && itemMatch) {
         const num = Number(itemMatch[1]);
-        const body = await request.json();
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") {
+          return json({ ok: false, error: "Dữ liệu gửi lên không hợp lệ." }, 400);
+        }
         const en = typeof body.en === "string" ? body.en : "";
 
         // Only allow editing if feedback is empty (locked once graded)
@@ -726,11 +736,9 @@ Quy tắc định dạng:
         const stmts = [];
         let matchedCount = 0;
 
-        rawResults.forEach((r, idx) => {
-          let num = Number(r?.num ?? r?.id);
-          if (!validNums.has(num) && idx < ungraded.length) {
-            num = ungraded[idx].num;
-          }
+        rawResults.forEach((r) => {
+          const num = Number(r?.num ?? r?.id);
+          if (!validNums.has(num)) return;
           let fb = "";
           if (typeof r?.feedback === "string") {
             fb = r.feedback.trim();
