@@ -691,12 +691,13 @@ Bản sửa (`**Sửa:**`) và đề bài bắt buộc dùng tiếng Anh tự nh
 Hàm `renderMiniMarkdown` trong `public/index.html` tô màu từng dòng (phân tách bằng `<br>`) theo 2 regex cố định:
 - **Dòng xanh (`fb-good`):** phải khớp `hasPraiseWord` (`rất tốt|hoàn hảo|đúng rồi|đúng chuẩn|đúng cách|rất chuẩn|dùng đúng|trôi chảy|ý tốt|chính xác|tốt!|\bđúng[\.,!]`) và **TUYỆT ĐỐI KHÔNG** chứa bất kỳ từ nào trong `hasErrorWord`:
   > `thiếu`, `nhầm`, `sót`, `lỗi`, `sai`, `chưa`, `không đúng`, `thay bằng`, `thay vì`, `đổi`, `bỏ \``, `cần thêm`, `cần viết`, `gõ nhầm`, `nên dùng`, `không dùng`, `không nói`, `thêm \``, `tự nhiên nhất là`, `tự nhiên hơn là`, `chia \``
-- **Cấu trúc chuẩn bắt buộc của `items.feedback`:**
-  1. **Dòng 1 (Tô xanh):** `- Rất tốt! [Khen cụ thể điểm làm đúng; KHÔNG dùng từ cấm ở trên]. (**Điểm: XX/100** · \`0 Major, Y Minor\` · Chuỗi lên <Bậc kế>: Z/5)` *(Lưu ý: không viết chữ "lỗi" trong dòng 1 — dùng `0 Major, 2 Minor` để giữ nguyên màu xanh!)*
+- **Cấu trúc chuẩn bắt buộc của `items.feedback` (gọn sạch, thân thiện trên màn hình điện thoại):**
+  - **CẤM hiển thị** các mã/trạng thái nội bộ trong `items.feedback`: `(1 Major, 1 Minor · 0 🔴 · Chuỗi lên A1+: 0/5)`, mã lỗi (`G1`, `M3`, `V1`, `P2`...), nhãn vòng đời (`mở lại 🟡 0/2`, `nâng lên 🔴`, `dính 🚫`), tên quy tắc tốt nghiệp dài dòng. Toàn bộ thông tin kiểm toán đó **CHỈ lưu trong `notes.content`**.
+  1. **Dòng 1 (Tô xanh):** `- Rất tốt! (**XX/100**) [Khen ngắn gọn điểm làm đúng; KHÔNG dùng từ cấm ở trên].`
   2. **Các dòng lỗi (Tô vàng/cam — MỖI Ý 1 DÒNG RIÊNG):**
-     - `<br>- **Câu/Phần X (`Mã lỗi`):** `cụm sai` → `cụm đúng` (giải thích ngắn gọn 1 câu).`
+     - `<br>- **Câu/Lượt X:** \`cụm chưa đúng\` → **\`cụm đúng\`** (giải thích ngắn gọn 1 câu).`
      - **CẤM** gộp nhiều lỗi vào 1 dòng bằng dấu chấm phẩy `;`.
-  3. **Dòng cuối (Tô xanh dương + Nút 🔊 Nghe UK Nam):**
+  3. **Dòng cuối (Tô xanh dương + Nút 🔊 Nghe):**
      - `<br>- **Sửa:** *Đoạn tiếng Anh chuẩn tự nhiên...*`
 
 ### E. Quy chuẩn sạch TTS cho dòng `**Sửa:**` (ElevenLabs Daniel UK Male)
