@@ -636,17 +636,18 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
   - **CẤM nâng bậc ảo chỉ vì ngữ pháp đúng trên 1 bộ từ lặp lại:** Khi chấm bài, luôn ghi nhận **từ/cụm mới học viên dùng đúng** và kiểm tra **Cổng 8** trước khi cho thi/đậu Checkpoint.
   - **Nhắc lại từ vựng ngắt quãng (`Spaced Lexical Recycling`):** Mỗi bài mới kéo lại tự nhiên **1–2 từ mới đã học từ 3–5 bài trước** để biến từ vựng thụ động thành vốn từ dùng được ngay.
 - **Quy tắc tăng 1 trục mỗi bài (One-Axis Rule):** Giữa 2 bài liên tiếp, chỉ được tăng **tối đa 1 trục**: Độ dài, HOẶC Format mới, HOẶC 1 cấu trúc ngữ pháp mới — tuyệt đối không tăng dồn 2–3 trục cùng lúc. *(Từ vựng mới theo hạn mức Mục 5B vẫn được duy trì đều ở mọi bài ở trạng thái `NORMAL`.)*
-- **Quy tắc 1 Tình huống – 1 Mạch chuyện (Single-Context Cohesion Rule):**
-  - Mọi đề bài (đặc biệt ở bậc `A1–A2` chỉ dài 2–4 câu) **bắt buộc xoay quanh ĐÚNG 1 tình huống cụ thể, liền mạch từ câu đầu đến câu cuối** — câu sau phải nối tiếp tự nhiên với câu trước như một tin nhắn, đoạn hội thoại hay mẩu chuyện đời thật.
-  - **CẤM tuyệt đối** ghép 3 câu rời rạc không liên quan nhau (VD: câu 1 nói thói quen sáng, câu 2 nhảy sang đi xem phim thứ Bảy, câu 3 nhảy sang ăn tối Chủ nhật) chỉ để cố nhồi cho đủ checklist từ vựng/lỗi cũ.
-  - **Kiểm tra bắt buộc trước khi ghi vào D1 (Cohesion Self-Check — 4 câu hỏi):**
-    1. *Cùng mốc thời gian chưa?* Không nhảy giữa `tối Chủ nhật này` → thói quen `sau bữa tối` → `hôm nay`.
-    2. *Cùng 1 bối cảnh/địa điểm chưa?* Không đột ngột đổi cảnh nếu không có cầu nối tự nhiên.
-    3. *Câu sau có nối logic với câu trước không?* (nguyên nhân → mong muốn → hoạt động / cảm xúc, hoặc hỏi → đáp khớp nhau).
-    4. *Đọc liền mạch tiếng Việt có giống người thật nói/nhắn không?* Nếu còn gượng thì **viết lại trước khi insert**, kể cả khi phải để bớt 1 mục ôn sang bài kế tiếp.
+- **Quy tắc 1 Tình huống – 1 Mạch chuyện (Single-Context Cohesion Rule & Story-First):**
+  - **Đảo ngược quy trình soạn đề (`Story-First, Checklist-Second`):** Luôn nghĩ ra **1 tình huống đời thật hoàn chỉnh trước** (như tin nhắn, đoạn hội thoại hoặc cập nhật công việc thật, đọc trơn tru bằng tiếng Việt) — sau đó mới chọn từ mới và lỗi cũ khớp tự nhiên vào tình huống đó. **Nếu mục tiêu ôn nào không lọt vừa tự nhiên thì hoãn sang bài sau**, tuyệt đối không ép câu chuyện uốn theo checklist.
+  - **CẤM tuyệt đối** ghép các câu rời rạc không liên quan nhau (VD: câu 1 khen mèo rồi nhảy sang hỏi lịch rảnh, câu 2 lại đáp chuyện uống trà/xem phim) chỉ để cố nhồi cho đủ checklist từ vựng/lỗi cũ.
+  - **3 Phép thử cơ học bắt buộc trước khi ghi vào D1 (`Pass/Fail` — trượt 1 phép thử là PHẢI viết lại):**
+    1. **Phép thử Tóm tắt 1 câu (`One-Line Test`):** Phải gom được cả bài thành **1 ý duy nhất**, không dùng *"và"* để nối 2 việc khác nhau *(VD Fail: "Lan khen mèo và hỏi rảnh, Sương uống trà và xem phim" · Pass: "Lan hẹn chiều Chủ nhật qua phòng khách chơi với mèo của Sương")*.
+    2. **Phép thử Bám ý trực tiếp (cho hội thoại):** Lượt sau **bắt buộc trả lời đúng câu hỏi/lời rủ/nhận xét** của lượt trước và bám cùng đối tượng (hỏi về *mèo* → đáp về *mèo*). Che lượt 1 đi mà lượt 2 đổi hẳn chủ đề → **Fail**.
+    3. **Phép thử Cắt / Đảo câu (cho đoạn văn):** Bỏ câu 1 hoặc đảo vị trí 2 câu sau mà đọc vẫn thấy bình thường → các câu chỉ đang xếp cạnh nhau chứ chưa có mạch liên kết (nguyên nhân → mong muốn → hành động/cảm xúc) → **Fail**.
+  - **Rà thêm nhất quán mốc thời gian & bối cảnh:** Không nhảy giữa các mốc thời gian rời nhau (`tối Chủ nhật này` → thói quen chung → `hôm nay`) hoặc đổi địa điểm đột ngột không có cầu nối.
+  - **Bước duyệt độc lập:** Tách rõ bước viết nháp và bước kiểm duyệt — bắt buộc tự đối chiếu 3 phép thử trên **và ghi rõ câu tóm tắt 1 dòng** trước khi `INSERT` vào D1 (không tự gật đầu ngay trên bản nháp đầu tiên).
 - **Mật độ gài Active Recall vừa sức (không nhồi nhét):**
-  - **Bậc `A1 – A1+` (2–3 câu):** chỉ gài **tối đa 1–2 mục tiêu ôn tập** lồng tự nhiên vào đúng 1 mạch chuyện (ưu tiên 1 🔴 + 1 🟡); để các mục tiêu còn lại sang bài kế tiếp.
-  - **Bậc `A2 – C2` (≥ 4 câu):** gài **tối đa 2–3 mục tiêu ôn tập** (1–2 🔴 + 1–2 🟡) gắn chặt vào cùng 1 bối cảnh.
+  - **Bậc `A1 – A1+` (2–3 câu):** chỉ gài **tối đa 1 mục tiêu lỗi chính/bài** (ưu tiên `🔴` trước; chỉ thêm mục thứ 2 nếu lọt tự nhiên không cần đổi ý câu chuyện) và **dành ít nhất 1 câu thuần mạch chuyện** không gánh chỉ tiêu.
+  - **Bậc `A2 – C2` (≥ 4 câu):** gài **tối đa 2–3 mục tiêu ôn tập** (`1–2 🔴` + `1–2 🟡`) gắn chặt vào cùng 1 bối cảnh.
 - **Đề tiếng Việt tự nhiên 100%:** Viết như người Việt nhắn tin hoặc trao đổi công việc thật, đọc trơn tru không bị gượng hay lắp ghép.
 
 ### B. Từ điển chống Văn phong Hàn lâm (`❌ CẤM` → `✅ TỰ NHIÊN`)
@@ -726,7 +727,7 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
     - Chuẩn hóa `front` (gộp khoảng trắng thừa, ngắn gọn `1 từ` hoặc cụm `2–5 từ`), để trống `topic = ''`, kèm nghĩa tiếng Việt gọn `back`, câu ví dụ sạch TTS `example` (không `/`, `[...]`, tiếng Việt), và mẹo nhớ ngắn `note`.
     - **Nếu chưa có** (kiểm tra trùng không phân biệt hoa/thường `LOWER(TRIM(front))` — D1 đã khóa bằng unique index `idx_flashcards_user_front`): `INSERT` mới với `due_at = 0` để hiện nút **Bắt đầu ôn** ngay.
     - **Nếu đã có nhưng học viên tái phạm trong bài dịch mới:** `UPDATE` đưa thẻ về cần ôn lại ngay theo **FSRS-5 lapse** (không xóa `stability` về `0` — giữ nền trí nhớ cũ `S' = max(0.1, min(S, w11 * D^(-w12) * ((S+1)^w13 - 1) * exp(w14*(1-R))))`, tăng `D`, `lapses = lapses + 1`, `state = 'relearning'`, `reps = 0`, `interval_days = 0`, `due_at = 0`, `last_rating = 'again'`, cập nhật `example`/`note` nếu cần).
-11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, **chạy bắt buộc bước kiểm tra 4 câu hỏi Cohesion Self-Check (cùng mốc thời gian, cùng bối cảnh, nối logic tự nhiên, đọc lên giống người thật)**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi mới insert đúng **1 bài/lần** vào D1.
+11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), **soạn theo `Story-First, Checklist-Second`** (nghĩ 1 tình huống đời thật hoàn chỉnh trước rồi mới chọn mục tiêu lọt vừa tự nhiên; mục không hợp thì hoãn sang bài sau), **tách bước duyệt chạy bắt buộc 3 Phép thử cơ học `Pass/Fail` + ghi câu tóm tắt 1 dòng** (*Tóm tắt 1 câu không nối "và"*, *Bám ý trực tiếp cho hội thoại*, *Cắt/Đảo câu cho đoạn văn* + nhất quán mốc thời gian/bối cảnh — trượt 1 phép thử là PHẢI viết lại), gài Active Recall vừa sức (`A1–A1+: tối đa 1 mục tiêu lỗi chính + ≥ 1 câu thuần mạch chuyện`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi mới insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
 ```markdown
