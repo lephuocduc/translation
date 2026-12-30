@@ -639,6 +639,11 @@ Mọi điểm yếu bắt buộc ghi kèm nhãn trạng thái và bộ đếm:
 - **Quy tắc 1 Tình huống – 1 Mạch chuyện (Single-Context Cohesion Rule):**
   - Mọi đề bài (đặc biệt ở bậc `A1–A2` chỉ dài 2–4 câu) **bắt buộc xoay quanh ĐÚNG 1 tình huống cụ thể, liền mạch từ câu đầu đến câu cuối** — câu sau phải nối tiếp tự nhiên với câu trước như một tin nhắn, đoạn hội thoại hay mẩu chuyện đời thật.
   - **CẤM tuyệt đối** ghép 3 câu rời rạc không liên quan nhau (VD: câu 1 nói thói quen sáng, câu 2 nhảy sang đi xem phim thứ Bảy, câu 3 nhảy sang ăn tối Chủ nhật) chỉ để cố nhồi cho đủ checklist từ vựng/lỗi cũ.
+  - **Kiểm tra bắt buộc trước khi ghi vào D1 (Cohesion Self-Check — 4 câu hỏi):**
+    1. *Cùng mốc thời gian chưa?* Không nhảy giữa `tối Chủ nhật này` → thói quen `sau bữa tối` → `hôm nay`.
+    2. *Cùng 1 bối cảnh/địa điểm chưa?* Không đột ngột đổi cảnh nếu không có cầu nối tự nhiên.
+    3. *Câu sau có nối logic với câu trước không?* (nguyên nhân → mong muốn → hoạt động / cảm xúc, hoặc hỏi → đáp khớp nhau).
+    4. *Đọc liền mạch tiếng Việt có giống người thật nói/nhắn không?* Nếu còn gượng thì **viết lại trước khi insert**, kể cả khi phải để bớt 1 mục ôn sang bài kế tiếp.
 - **Mật độ gài Active Recall vừa sức (không nhồi nhét):**
   - **Bậc `A1 – A1+` (2–3 câu):** chỉ gài **tối đa 1–2 mục tiêu ôn tập** lồng tự nhiên vào đúng 1 mạch chuyện (ưu tiên 1 🔴 + 1 🟡); để các mục tiêu còn lại sang bài kế tiếp.
   - **Bậc `A2 – C2` (≥ 4 câu):** gài **tối đa 2–3 mục tiêu ôn tập** (1–2 🔴 + 1–2 🟡) gắn chặt vào cùng 1 bối cảnh.
@@ -720,7 +725,7 @@ Hàm `extractFixText` trong `public/index.html` lấy nguyên văn nội dung sa
     - Chuẩn hóa `front` (gộp khoảng trắng thừa, ngắn gọn `1 từ` hoặc cụm `2–5 từ`), để trống `topic = ''`, kèm nghĩa tiếng Việt gọn `back`, câu ví dụ sạch TTS `example` (không `/`, `[...]`, tiếng Việt), và mẹo nhớ ngắn `note`.
     - **Nếu chưa có** (kiểm tra trùng không phân biệt hoa/thường `LOWER(TRIM(front))` — D1 đã khóa bằng unique index `idx_flashcards_user_front`): `INSERT` mới với `due_at = 0` để hiện nút **Bắt đầu ôn** ngay.
     - **Nếu đã có nhưng học viên tái phạm trong bài dịch mới:** `UPDATE` đưa thẻ về cần ôn lại ngay theo **FSRS-5 lapse** (không xóa `stability` về `0` — giữ nền trí nhớ cũ `S' = max(0.1, min(S, w11 * D^(-w12) * ((S+1)^w13 - 1) * exp(w14*(1-R))))`, tăng `D`, `lapses = lapses + 1`, `state = 'relearning'`, `reps = 0`, `interval_days = 0`, `due_at = 0`, `last_rating = 'again'`, cập nhật `example`/`note` nếu cần).
-11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi insert đúng **1 bài/lần** vào D1.
+11. **Nếu ra bài mới:** kiểm tra Rào chắn độ khó (`ĐƯỢC PHÉP / CẤM`), áp dụng **Chuyển tiếp Mềm** (giữ 70–80% từ/khung quen của bài ngay trước, chỉ đổi dần 1 nhánh chủ đề nhỏ và nạp đúng **hạn mức từ/cụm mới ở Mục 5B**), giữ đúng **1 mạch chuyện liền mạch**, **chạy bắt buộc bước kiểm tra 4 câu hỏi Cohesion Self-Check (cùng mốc thời gian, cùng bối cảnh, nối logic tự nhiên, đọc lên giống người thật)**, gài Active Recall vừa sức theo bậc (`A1–A1+: 1–2 mục tiêu`, `A2–C2: 2–3 mục tiêu`) và đúng độ dài theo trạng thái rồi mới insert đúng **1 bài/lần** vào D1.
 
 ### G. Mẫu chuẩn `notes.content` trên Cloudflare D1
 ```markdown
